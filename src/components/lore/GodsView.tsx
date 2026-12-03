@@ -18,7 +18,10 @@ export const GodsView: React.FC = () => {
 
   // Selected face within Damnu (default to Limye if not in route)
   const faces = currentSubsection.faces || [];
-  const selectedFaceId = route.godFaceId || 'limye';
+  const selectedFaceId =
+    (route.godFaceId && faces.some(f => f.id === route.godFaceId) ? route.godFaceId : undefined) ||
+    faces[0]?.id ||
+    'limye';
   const currentFace = faces.find(f => f.id === selectedFaceId) || faces[0];
 
   const getSubIcon = (id: string, isSelected: boolean) => {
@@ -45,8 +48,8 @@ export const GodsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* When Damnu is selected: Description banner & active Face Article */}
-      {currentSubsection.id === 'damnu' && faces.length > 0 && (
+      {/* When subsection with multiple gods/faces (Damnu, Solar Pantheon) is selected */}
+      {faces.length > 0 && (
         <div className="space-y-4">
           <div
             className={`p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${
@@ -114,7 +117,7 @@ export const GodsView: React.FC = () => {
                     : 'rounded-2xl bg-[#1b1710] border border-[#5e4713] text-[#c59b27] shadow-lg'
                 }`}
               >
-                <Moon size={32} />
+                {getSubIcon(currentSubsection.id, true)}
               </div>
               <div>
                 <h3
@@ -170,7 +173,7 @@ export const GodsView: React.FC = () => {
       )}
 
       {/* When other subsections are selected */}
-      {currentSubsection.id !== 'damnu' && (
+      {faces.length === 0 && (
         !currentSubsection.isPlaceholder && currentSubsection.sections && currentSubsection.sections.length > 0 ? (
           <LoreArticleLayout
             id={`god-${currentSubsection.id}`}

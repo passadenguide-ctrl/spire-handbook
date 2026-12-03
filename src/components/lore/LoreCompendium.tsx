@@ -42,7 +42,10 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
   const selectedGodSubId = route.godSubsectionId || 'damnu';
   const currentGodSub = godSubsections.find(s => s.id === selectedGodSubId) || godSubsections[0];
   const godFaces = currentGodSub.faces || [];
-  const selectedGodFaceId = route.godFaceId || 'limye';
+  const selectedGodFaceId =
+    (route.godFaceId && godFaces.some(f => f.id === route.godFaceId) ? route.godFaceId : undefined) ||
+    godFaces[0]?.id ||
+    'limye';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -110,7 +113,7 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
       tab: 'lore',
       loreTab: 'gods',
       godSubsectionId: subId,
-      godFaceId: subId === 'damnu' ? (firstFaceId || 'limye') : undefined,
+      godFaceId: firstFaceId,
     });
     scrollToTopIfNeeded();
   };
@@ -119,7 +122,7 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
     navigate({
       tab: 'lore',
       loreTab: 'gods',
-      godSubsectionId: 'damnu',
+      godSubsectionId: selectedGodSubId,
       godFaceId: faceId,
     });
     scrollToTopIfNeeded();
@@ -287,7 +290,7 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
               })}
             </div>
 
-            {currentGodSub.id === 'damnu' && godFaces.length > 0 && (
+            {godFaces.length > 0 && (
               <div
                 className={`flex items-center gap-1.5 sm:gap-2 p-1.5 backdrop-blur-md overflow-x-auto md:flex-wrap no-scrollbar ${
                   isGoingDark
@@ -313,18 +316,33 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
                             : 'rounded-lg text-[#8c8577] hover:text-[#d4cebf] hover:bg-[#141724] border border-transparent'
                       }`}
                     >
-                      <Moon
-                        size={13}
-                        className={
-                          isSelected
-                            ? isGoingDark
-                              ? 'text-[#38bdf8]'
-                              : 'text-[#f5d061]'
-                            : isGoingDark
-                              ? 'text-[#64748b]'
-                              : 'text-[#5e584c]'
-                        }
-                      />
+                      {currentGodSub.id === 'solar-pantheon' ? (
+                        <Sun
+                          size={13}
+                          className={
+                            isSelected
+                              ? isGoingDark
+                                ? 'text-[#38bdf8]'
+                                : 'text-[#f5d061]'
+                              : isGoingDark
+                                ? 'text-[#64748b]'
+                                : 'text-[#5e584c]'
+                          }
+                        />
+                      ) : (
+                        <Moon
+                          size={13}
+                          className={
+                            isSelected
+                              ? isGoingDark
+                                ? 'text-[#38bdf8]'
+                                : 'text-[#f5d061]'
+                              : isGoingDark
+                                ? 'text-[#64748b]'
+                                : 'text-[#5e584c]'
+                          }
+                        />
+                      )}
                       <span className="whitespace-nowrap">{face.nameRu}</span>
                       {isPlaceholder && (
                         <span
