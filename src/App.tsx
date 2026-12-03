@@ -90,7 +90,7 @@ const AppContent: React.FC = () => {
           isMapActive
             ? 'max-w-[1800px] p-2 sm:p-3 flex flex-col xl:h-[calc(100dvh-4rem)] xl:overflow-hidden'
             : route.tab === 'lore'
-            ? 'max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 pb-8'
+            ? 'w-full px-4 sm:px-6 lg:px-10 pt-4 pb-8'
             : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-8'
         }`}
       >

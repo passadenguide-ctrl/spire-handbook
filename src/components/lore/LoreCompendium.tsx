@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { IntroView } from './IntroView';
 import { RacesView } from './RacesView';
 import { DomainsDistrictsView } from './DomainsDistrictsView';
 import { GodsView } from './GodsView';
-import { BookOpen, Users, Compass, Sparkles, Moon, Sun, Eye, Skull } from 'lucide-react';
+import { BookOpen, Users, Compass, Sparkles, Moon, Sun, Eye, Skull, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from '../../router/RouterContext';
 import { LoreCategory } from '../../router/router';
 import { useTheme } from '../../theme/ThemeContext';
@@ -21,6 +21,107 @@ interface LoreCompendiumProps {
 
 // Top fixed stack height: Navbar (64px)
 const UPPER_CHROME_HEIGHT = 64;
+
+interface LoreSliderRowProps {
+  children: React.ReactNode;
+  isGoingDark: boolean;
+  compact?: boolean;
+}
+
+/** Horizontal slider bar with left/right scroll buttons when lore tabs overflow */
+const LoreSliderRow: React.FC<LoreSliderRowProps> = ({ children, isGoingDark, compact = false }) => {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+
+  const updateScrollState = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanLeft(el.scrollLeft > 4);
+    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateScrollState();
+    const el = scrollerRef.current;
+    if (!el) return;
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateScrollState);
+      observer.observe(el);
+    }
+    window.addEventListener('resize', updateScrollState);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateScrollState);
+    };
+  }, [updateScrollState, children]);
+
+  const scrollByAmount = (dir: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const step = Math.max(220, Math.floor(el.clientWidth * 0.55));
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  const showControls = canLeft || canRight;
+  const btnCls = (enabled: boolean) =>
+    `shrink-0 flex items-center justify-center transition-all ${
+      compact ? 'w-7 h-7' : 'w-8 h-8'
+    } ${
+      isGoingDark
+        ? enabled
+          ? 'bg-[#0b1733] text-[#7dd3fc] border border-[#1e315c] hover:border-[#38bdf8] hover:text-white'
+          : 'bg-[#040812] text-[#334155] border border-[#0f172a] cursor-default'
+        : enabled
+          ? 'rounded-lg bg-[#141724] text-[#e5b83b] border border-[#3e2d14] hover:bg-[#1f2437]'
+          : 'rounded-lg bg-[#090b11] text-[#423c31] border border-transparent cursor-default'
+    }`;
+
+  return (
+    <div
+      className={`flex items-center gap-1.5 p-1.5 backdrop-blur-md ${
+        isGoingDark
+          ? compact
+            ? 'bg-[#050a18]/95 border-2 border-black shadow-[3px_3px_0px_#000000]'
+            : 'bg-[#081022]/95 border-2 border-black shadow-[4px_4px_0px_#000000]'
+          : compact
+            ? 'rounded-xl bg-[#0d0f17]/95 border border-[#2b2518] shadow-sm'
+            : 'rounded-2xl bg-[#090b11]/95 border border-[#3e2d14] shadow-md'
+      }`}
+    >
+      {showControls && (
+        <button
+          type="button"
+          onClick={() => scrollByAmount(-1)}
+          disabled={!canLeft}
+          aria-label="Прокрутить разделы влево"
+          className={btnCls(canLeft)}
+        >
+          <ChevronLeft size={16} />
+        </button>
+      )}
+      <div
+        ref={scrollerRef}
+        onScroll={updateScrollState}
+        className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth flex-1 min-w-0"
+      >
+        {children}
+      </div>
+      {showControls && (
+        <button
+          type="button"
+          onClick={() => scrollByAmount(1)}
+          disabled={!canRight}
+          aria-label="Прокрутить разделы вправо"
+          className={btnCls(canRight)}
+        >
+          <ChevronRight size={16} />
+        </button>
+      )}
+    </div>
+  );
+};
 
 export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
   onNavigateToMap,
@@ -154,13 +255,13 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
 
   return (
     <div
-      className="space-y-4 w-full max-w-7xl mx-auto"
+      className="space-y-4 w-full"
       style={{ '--lore-sticky-bottom': `${stickyBottomPx}px` } as React.CSSProperties}
     >
       {/* Unified Sticky Top Navigation Stack for Lore & Sub-Categories */}
       <div
         ref={stickyNavRef}
-        className={`sticky top-16 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-2.5 pb-3 space-y-2.5 transition-all duration-200 ${
+        className={`sticky top-16 z-20 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-2.5 pb-3 space-y-2.5 transition-all duration-200 ${
           isScrolled
             ? isGoingDark
               ? 'bg-[#03050b]/95 backdrop-blur-md border-b-2 border-black shadow-[0_8px_0px_rgba(0,0,0,0.85)]'
@@ -169,14 +270,7 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
         }`}
       >
         {/* Row 1: Category Tabs Bar */}
-        <div
-          className={`flex items-center p-1.5 backdrop-blur-md ${
-            isGoingDark
-              ? 'bg-[#081022]/95 border-2 border-black shadow-[4px_4px_0px_#000000]'
-              : 'rounded-2xl bg-[#090b11]/95 border border-[#3e2d14] shadow-lg'
-          }`}
-        >
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto md:flex-wrap no-scrollbar w-full">
+        <LoreSliderRow isGoingDark={isGoingDark}>
             {tabs.map(tab => {
               const isSelected = currentTab === tab.id;
               return (
@@ -210,18 +304,11 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
                 </button>
               );
             })}
-          </div>
-        </div>
+        </LoreSliderRow>
 
         {/* Row 2 (Races): Race Selector Pill Tabs */}
         {currentTab === 'races' && (
-          <div
-            className={`flex items-center gap-1.5 sm:gap-2 p-1.5 backdrop-blur-md overflow-x-auto md:flex-wrap no-scrollbar ${
-              isGoingDark
-                ? 'bg-[#081022]/95 border-2 border-black shadow-[4px_4px_0px_#000000]'
-                : 'rounded-2xl bg-[#090b11]/95 border border-[#3e2d14] shadow-md'
-            }`}
-          >
+          <LoreSliderRow isGoingDark={isGoingDark}>
             {races.map(race => {
               const isSelected = race.id === selectedRaceId;
               return (
@@ -254,19 +341,13 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
                 </button>
               );
             })}
-          </div>
+          </LoreSliderRow>
         )}
 
         {/* Row 2 & 3 (Gods): Religion Subsection & Three Faces Navigation */}
         {currentTab === 'gods' && (
           <>
-            <div
-              className={`flex items-center gap-1.5 sm:gap-2 p-1.5 backdrop-blur-md overflow-x-auto md:flex-wrap no-scrollbar ${
-                isGoingDark
-                  ? 'bg-[#081022]/95 border-2 border-black shadow-[4px_4px_0px_#000000]'
-                  : 'rounded-2xl bg-[#090b11]/95 border border-[#3e2d14] shadow-md'
-              }`}
-            >
+            <LoreSliderRow isGoingDark={isGoingDark}>
               {godSubsections.map(sub => {
                 const isSelected = sub.id === selectedGodSubId;
                 return (
@@ -288,16 +369,10 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
                   </button>
                 );
               })}
-            </div>
+            </LoreSliderRow>
 
             {godFaces.length > 0 && (
-              <div
-                className={`flex items-center gap-1.5 sm:gap-2 p-1.5 backdrop-blur-md overflow-x-auto md:flex-wrap no-scrollbar ${
-                  isGoingDark
-                    ? 'bg-[#050a18]/95 border-2 border-black shadow-[3px_3px_0px_#000000]'
-                    : 'rounded-xl bg-[#0d0f17]/95 border border-[#2b2518] shadow-sm'
-                }`}
-              >
+              <LoreSliderRow isGoingDark={isGoingDark} compact>
                 {godFaces.map(face => {
                   const isSelected = face.id === selectedGodFaceId;
                   const isPlaceholder = face.isPlaceholder;
@@ -358,7 +433,7 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
                     </button>
                   );
                 })}
-              </div>
+              </LoreSliderRow>
             )}
           </>
         )}

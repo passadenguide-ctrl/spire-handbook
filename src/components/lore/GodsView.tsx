@@ -78,7 +78,7 @@ export const GodsView: React.FC = () => {
                 </span>
               </div>
               <p
-                className={`text-xs sm:text-sm mt-1.5 max-w-3xl leading-relaxed ${
+                className={`text-xs sm:text-sm mt-1.5 leading-relaxed ${
                   isGoingDark ? 'text-[#cbd5e1]' : 'text-[#b8b0a2]'
                 }`}
               >
