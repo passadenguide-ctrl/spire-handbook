@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
-import { Shield, Crosshair, Search, Tag as TagIcon, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Search, X } from 'lucide-react';
 import { Equipment } from '../../types/game';
-import { TagBadge } from '../common/TagBadge';
 import equipmentData from '../../data/equipment.json';
 import tagsData from '../../data/tags.json';
 import { useRouter } from '../../router/RouterContext';
 import { useTheme } from '../../theme/ThemeContext';
+import { SpireButton, SpireCard, SpireInput, SpireModalShell, SpireTabs } from '@/components/ui';
+
+interface TagGlossaryEntry {
+  id: string;
+  nameRu: string;
+  nameEn: string;
+  desc: string;
+  type: 'Оружие' | 'Броня';
+}
 
 export const EquipmentTable: React.FC = () => {
   const { route, navigate } = useRouter();
@@ -13,285 +21,393 @@ export const EquipmentTable: React.FC = () => {
   const activeTab = (route.equipmentCategory as 'all' | 'weapon' | 'armor') || 'all';
   const [searchQuery, setSearchQuery] = useState('');
   const [tagSearch, setTagSearch] = useState('');
+  const [selectedTag, setSelectedTag] = useState<TagGlossaryEntry | null>(null);
+
+  useEffect(() => {
+    if (!selectedTag) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedTag(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedTag]);
 
   const handleTabChange = (tab: 'all' | 'weapon' | 'armor') => {
-    navigate({
-      tab: 'equipment',
-      equipmentCategory: tab === 'all' ? undefined : tab,
-    }, { replace: true });
+    navigate(
+      {
+        tab: 'equipment',
+        equipmentCategory: tab === 'all' ? undefined : tab,
+      },
+      { replace: true }
+    );
   };
 
   const equipment: Equipment[] = equipmentData as Equipment[];
 
   const filteredEquipment = equipment.filter(item => {
     const matchesTab = activeTab === 'all' || item.category === activeTab;
-    const matchesSearch = item.nameRu.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          item.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      item.nameRu.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q) ||
+      item.tags.some(t => t.toLowerCase().includes(q));
     return matchesTab && matchesSearch;
   });
 
-  const allTags = [
-    ...tagsData.weapons.map(t => ({ ...t, type: 'Оружие' })),
-    ...tagsData.armor.map(t => ({ ...t, type: 'Броня' }))
+  const allTags: TagGlossaryEntry[] = [
+    ...tagsData.weapons.map(t => ({ ...t, type: 'Оружие' as const })),
+    ...tagsData.armor.map(t => ({ ...t, type: 'Броня' as const })),
   ];
 
-  const filteredTags = allTags.filter(t => 
-    t.nameRu.toLowerCase().includes(tagSearch.toLowerCase()) ||
-    t.nameEn.toLowerCase().includes(tagSearch.toLowerCase()) ||
-    t.desc.toLowerCase().includes(tagSearch.toLowerCase())
-  );
+  const filteredTags = allTags.filter(t => {
+    const q = tagSearch.toLowerCase();
+    return (
+      t.nameRu.toLowerCase().includes(q) ||
+      t.nameEn.toLowerCase().includes(q) ||
+      t.desc.toLowerCase().includes(q)
+    );
+  });
+
+  const resolveTagEntry = (rawTag: string, fallbackType: 'Оружие' | 'Броня'): TagGlossaryEntry => {
+    const clean = rawTag.trim();
+    const match = allTags.find(
+      t =>
+        t.nameRu.toLowerCase() === clean.toLowerCase() ||
+        clean.toLowerCase().startsWith(t.nameRu.toLowerCase().split(' ')[0]) ||
+        t.nameEn.toLowerCase() === clean.toLowerCase()
+    );
+    if (match) return match;
+    return {
+      id: `custom-${clean}`,
+      nameRu: clean,
+      nameEn: 'CUSTOM TAG',
+      desc: 'Особое свойство снаряжения или способности.',
+      type: fallbackType,
+    };
+  };
+
+  const matchingItemsForSelectedTag = selectedTag
+    ? equipment.filter(item =>
+        item.tags.some(t => {
+          const clean = t.trim().toLowerCase();
+          return (
+            clean === selectedTag.nameRu.toLowerCase() ||
+            clean.startsWith(selectedTag.nameRu.toLowerCase().split(' ')[0]) ||
+            clean === selectedTag.nameEn.toLowerCase()
+          );
+        })
+      )
+    : [];
 
   return (
-    <div className="space-y-8">
-      {/* Intro Header */}
-      <div
-        className={`spire-banner relative overflow-hidden p-6 sm:p-8 ${
-          isGoingDark
-            ? 'bg-gradient-to-r from-[#0d1730] via-[#091124] to-[#060b17] border-2 border-black shadow-[6px_6px_0px_#000000]'
-            : 'bg-gradient-to-r from-[#21160e] via-[#161622] to-[#0d0e14] border border-[#523514] rounded-2xl shadow-xl'
-        }`}
-      >
-        {isGoingDark && (
-          <div className="spire-ink-hatch absolute inset-y-0 right-0 w-1/3 pointer-events-none opacity-45" />
-        )}
-        <div className="relative z-10">
-          {isGoingDark && (
-            <div className="flex flex-wrap items-center gap-2 mb-2.5">
-              <span className="spire-archive-stamp">РЕЕСТР СНАРЯЖЕНИЯ</span>
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#7dd3fc]">
-                АРСЕНАЛ И КОНТРАБАНДА
-              </span>
-            </div>
-          )}
-          <div className="flex items-center gap-2 mb-2">
-            <Crosshair className={isGoingDark ? 'text-[#38bdf8]' : 'text-[#c59b27]'} size={28} />
-            <h2
-              className={`text-2xl sm:text-3xl font-heading font-bold ${
-                isGoingDark ? 'text-[#f0f6ff] tracking-wide' : 'text-[#e5b83b]'
+    <div className="flex flex-col gap-6 md:gap-10">
+      {/* First Block Header with Category Filter & Search (Frameless per spec) */}
+      <section className="space-y-5 md:space-y-6 py-1 md:py-2">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="space-y-2 md:space-y-3 max-w-3xl">
+            {isGoingDark && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="spire-archive-stamp">РЕЕСТР СНАРЯЖЕНИЯ</span>
+                <span className="font-mono text-[10px] md:text-[11px] font-bold uppercase tracking-[0.18em] text-[#7DD3FC]">
+                  АРСЕНАЛ И КОНТРАБАНДА
+                </span>
+              </div>
+            )}
+
+            <h1
+              className={`font-condensed text-[28px] sm:text-[34px] md:text-[44px] leading-none font-bold uppercase tracking-wide ${
+                isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
               }`}
             >
               Снаряжение, Оружие и Теги
-            </h2>
-          </div>
-          <p
-            className={`text-sm sm:text-base max-w-3xl leading-relaxed ${
-              isGoingDark ? 'text-[#cbd5e1]' : 'text-[#ccc5b8]'
-            }`}
-          >
-            В Шпиле всё оружие наносит стресс (1, d3, d6 или d8), а броня дает дополнительные ячейки сопротивления по Крови. Каждое свойство оружия или брони наделяет его механическим преимуществом или опасным ограничением. Нажмите на любой тег в скобках, чтобы увидеть его точное действие.
-          </p>
+            </h1>
 
-          {/* Filter & Search Bar */}
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <div
-              className={`flex p-1 flex-shrink-0 ${
-                isGoingDark
-                  ? 'bg-[#03050b] border-2 border-black shadow-[3px_3px_0px_#000000]'
-                  : 'bg-[#0c0d12] rounded-xl border border-[#2e3346]'
-              }`}
-            >
-              {(['all', 'weapon', 'armor'] as const).map(tab => (
-                <button
-                  key={tab}
-                  onClick={() => handleTabChange(tab)}
-                  className={`px-4 py-1.5 text-xs font-semibold transition-colors ${
-                    isGoingDark
-                      ? activeTab === tab
-                        ? 'font-mono bg-[#b91c1c] text-white border border-black'
-                        : 'font-mono text-[#94a3b8] hover:text-white'
-                      : activeTab === tab
-                        ? 'rounded-lg font-heading bg-[#780016] text-white shadow'
-                        : 'rounded-lg font-heading text-[#959085] hover:text-[#e0dacf]'
-                  }`}
-                >
-                  {tab === 'all' ? 'Всё' : tab === 'weapon' ? 'Оружие' : 'Броня'}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative flex-1">
-              <Search
-                size={16}
-                className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${
-                  isGoingDark ? 'text-[#7dd3fc]' : 'text-[#878072]'
-                }`}
-              />
-              <input
-                type="text"
-                placeholder="Поиск по названию предмета или тегу (например: Жестокое, Скрытое)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full pl-10 pr-4 py-2 text-sm focus:outline-none transition-colors ${
-                  isGoingDark
-                    ? 'bg-[#03050b] border-2 border-black text-[#e2e8f0] placeholder-[#64748b] focus:border-[#38bdf8] shadow-[3px_3px_0px_#000000]'
-                    : 'bg-[#0c0d12] border border-[#2e3346] rounded-xl text-[#e0dacf] placeholder-[#736e65] focus:border-[#c59b27]'
-                }`}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Equipment Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredEquipment.map(item => (
-          <div
-            key={item.id}
-            className={`spire-card-shell p-5 transition-colors flex flex-col justify-between space-y-3 ${
-              isGoingDark
-                ? 'bg-[#0b1326] border-2 border-black hover:border-[#38bdf8] shadow-[4px_4px_0px_#000000]'
-                : 'rounded-2xl bg-[#13151c] border border-[#262a3b] hover:border-[#5e4713]'
-            }`}
-          >
-            <div>
-              <div className="flex items-start justify-between gap-2 mb-1">
-                <h3
-                  className={`font-heading font-bold text-base ${
-                    isGoingDark ? 'text-[#f0f6ff]' : 'text-[#e5b83b]'
-                  }`}
-                >
-                  {item.nameRu}
-                </h3>
-                {item.category === 'weapon' ? (
-                  <span
-                    className={`px-2 py-0.5 text-xs font-mono font-bold tabular-nums ${
-                      isGoingDark
-                        ? 'bg-[#1a0a16] text-[#fda4af] border-2 border-black'
-                        : 'rounded bg-[#33141b] text-[#f299a9] border border-[#6b2230]'
-                    }`}
-                  >
-                    {item.damage} стресс
-                  </span>
-                ) : (
-                  <span
-                    className={`px-2 py-0.5 text-xs font-mono font-bold tabular-nums ${
-                      isGoingDark
-                        ? 'bg-[#0c2647] text-[#7dd3fc] border-2 border-black'
-                        : 'rounded bg-[#14263b] text-[#9fcbf5] border border-[#234870]'
-                    }`}
-                  >
-                    +{item.armorValue} Броня
-                  </span>
-                )}
-              </div>
-
-              {item.range && (
-                <div className={`text-xs mb-2 ${isGoingDark ? 'text-[#94a3b8]' : 'text-[#878072]'}`}>
-                  Дистанция:{' '}
-                  <span className={isGoingDark ? 'text-[#e2e8f0]' : 'text-[#ccc5b8]'}>
-                    {item.range}
-                  </span>
-                </div>
-              )}
-
-              <p className={`text-xs leading-relaxed ${isGoingDark ? 'text-[#cbd5e1]' : 'text-[#c5beb3]'}`}>
-                {item.description}
-              </p>
-            </div>
-
-            {/* Tags */}
-            {item.tags && item.tags.length > 0 && (
-              <div
-                className={`pt-3 border-t flex flex-wrap gap-1.5 items-center ${
-                  isGoingDark ? 'border-black' : 'border-[#222634]'
-                }`}
-              >
-                <span className={`text-[11px] mr-1 ${isGoingDark ? 'text-[#94a3b8]' : 'text-[#878072]'}`}>
-                  Свойства:
-                </span>
-                {item.tags.map(t => (
-                  <TagBadge key={t} tagName={t} />
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* Full Tags Reference Section */}
-      <div
-        className={`p-6 sm:p-8 space-y-6 ${
-          isGoingDark
-            ? 'spire-card-shell bg-[#081022] border-2 border-black shadow-[6px_6px_0px_#000000]'
-            : 'bg-[#12141c] border border-[#3d2b0e] rounded-2xl'
-        }`}
-      >
-        <div
-          className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b ${
-            isGoingDark ? 'border-black' : 'border-[#262a3b]'
-          }`}
-        >
-          <div>
-            <h3
-              className={`text-xl font-heading font-bold flex items-center gap-2 ${
-                isGoingDark ? 'text-[#f0f6ff]' : 'text-[#e5b83b]'
-              }`}
-            >
-              <TagIcon className={isGoingDark ? 'text-[#38bdf8]' : 'text-[#c59b27]'} size={22} />
-              Полный Справочник Свойств и Тегов
-            </h3>
-            <p className={`text-xs mt-1 ${isGoingDark ? 'text-[#94a3b8]' : 'text-[#959085]'}`}>
-              Актуальные механические свойства оружия и брони согласно официальному глоссарию.
+            <p className="font-body text-[14px] md:text-[15px] leading-relaxed text-bone-parchment">
+              В Шпиле всё оружие наносит стресс (1, d3, d6 или d8), а броня дает дополнительные ячейки сопротивления по Крови. Каждое свойство оружия или брони наделяет его механическим преимуществом или опасным ограничением. Нажмите на любой тег, чтобы увидеть его точное действие.
             </p>
           </div>
 
-          <div className="relative w-full sm:w-64">
-            <Search
-              size={14}
-              className={`absolute left-3 top-1/2 -translate-y-1/2 ${
-                isGoingDark ? 'text-[#7dd3fc]' : 'text-[#878072]'
-              }`}
+          <div
+            className={`shrink-0 self-start px-3.5 py-2 font-mono text-[11px] md:text-[12px] font-bold uppercase tracking-wider lining-nums border-2 ${
+              isGoingDark
+                ? 'bg-[#03050b] border-black shadow-[3px_3px_0px_#000000] text-[#7dd3fc]'
+                : 'chamfer-tag bg-ink-void border-stone-slate text-spire-gold'
+            }`}
+          >
+            Позиций: <span className="text-pure-white">{filteredEquipment.length}</span> / {equipment.length}
+          </div>
+        </div>
+
+        {/* Category Tabs & Search Input */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <SpireTabs<'all' | 'weapon' | 'armor'>
+            aria-label="Категория снаряжения"
+            value={activeTab}
+            onValueChange={handleTabChange}
+            size="sm"
+            options={[
+              { value: 'all', label: 'Всё' },
+              { value: 'weapon', label: 'Оружие' },
+              { value: 'armor', label: 'Броня' },
+            ]}
+          />
+
+          <div className="flex-1 min-w-0">
+            <SpireInput
+              size="md"
+              start={<Search size={16} />}
+              placeholder="Поиск по названию предмета или тегу (например: Жестокое, Скрытое)..."
+              value={searchQuery}
+              onValueChange={setSearchQuery}
+              clearLabel="Очистить поиск"
             />
-            <input
-              type="text"
+          </div>
+        </div>
+      </section>
+
+      {/* Equipment Cards Grid */}
+      {filteredEquipment.length === 0 ? (
+        <SpireCard interactive={false} className="text-center py-12 font-mono text-sm text-ash-muted">
+          По вашему запросу снаряжения не найдено.
+        </SpireCard>
+      ) : (
+        <div className="flex flex-col gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6">
+          {filteredEquipment.map(item => (
+            <SpireCard key={item.id} className="p-4 md:p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <h2
+                    className={`font-condensed text-[21px] md:text-[24px] leading-tight font-bold uppercase tracking-wide ${
+                      isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                    }`}
+                  >
+                    {item.nameRu}
+                  </h2>
+                  {item.category === 'weapon' ? (
+                    <span className="chamfer-tag px-2.5 py-1 bg-hellboy-crimson text-pure-white font-mono text-[10px] md:text-[11px] font-bold uppercase tracking-wider lining-nums shrink-0">
+                      {item.damage} стресс
+                    </span>
+                  ) : (
+                    <span className="chamfer-tag px-2.5 py-1 bg-spire-gold text-ink-void font-mono text-[10px] md:text-[11px] font-bold uppercase tracking-wider lining-nums shrink-0">
+                      +{item.armorValue} Броня
+                    </span>
+                  )}
+                </div>
+
+                {item.range && (
+                  <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-ash-muted">
+                    Дистанция:{' '}
+                    <span className="text-bone-parchment">{item.range}</span>
+                  </div>
+                )}
+
+                <p className="font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment">
+                  {item.description}
+                </p>
+              </div>
+
+              {/* Clickable Tags */}
+              {item.tags && item.tags.length > 0 && (
+                <div
+                  className={`pt-3 border-t flex flex-wrap gap-1.5 items-center ${
+                    isGoingDark ? 'border-[#1e315c]' : 'border-stone-slate'
+                  }`}
+                >
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-ash-muted mr-1">
+                    Свойства:
+                  </span>
+                  {item.tags.map(t => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() =>
+                        setSelectedTag(
+                          resolveTagEntry(t, item.category === 'weapon' ? 'Оружие' : 'Броня')
+                        )
+                      }
+                      className={`px-2 py-0.5 font-mono text-[10px] md:text-[11px] font-bold uppercase tracking-wider lining-nums cursor-pointer transition-colors border ${
+                        isGoingDark
+                          ? 'bg-[#03050b] text-[#7dd3fc] border-black hover:border-[#38bdf8] hover:text-white shadow-[2px_2px_0px_#000000]'
+                          : 'chamfer-tag bg-ink-void text-spire-gold border-stone-slate hover:border-spire-gold hover:bg-hellboy-crimson hover:text-pure-white'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </SpireCard>
+          ))}
+        </div>
+      )}
+
+      {/* Full Glossary of 29 Tags */}
+      <SpireCard
+        interactive={false}
+        className={`p-5 md:p-8 space-y-6 ${
+          isGoingDark ? '' : 'double-frame ink-shadow border-stone-slate'
+        }`}
+      >
+        <div
+          className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b-2 ${
+            isGoingDark ? 'border-black' : 'border-stone-slate'
+          }`}
+        >
+          <div>
+            <h2
+              className={`font-condensed text-[24px] md:text-[30px] font-bold uppercase tracking-wide ${
+                isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+              }`}
+            >
+              Полный Справочник Свойств и Тегов ({allTags.length})
+            </h2>
+            <p className="font-body text-[13px] md:text-[14px] mt-1 text-ash-muted">
+              Актуальные механические свойства оружия и брони согласно официальному глоссарию. Нажмите на карточку, чтобы открыть досье тега.
+            </p>
+          </div>
+
+          <div className="w-full sm:w-72">
+            <SpireInput
+              size="sm"
+              start={<Search size={14} />}
               placeholder="Фильтр свойств..."
               value={tagSearch}
-              onChange={(e) => setTagSearch(e.target.value)}
-              className={`w-full pl-9 pr-3 py-1.5 text-xs focus:outline-none ${
-                isGoingDark
-                  ? 'bg-[#03050b] border-2 border-black text-[#e2e8f0] focus:border-[#38bdf8]'
-                  : 'bg-[#0b0c10] border border-[#2e3346] rounded-lg text-[#e0dacf] focus:border-[#c59b27]'
-              }`}
+              onValueChange={setTagSearch}
+              clearLabel="Очистить фильтр"
+              className="focus-within:ring-2 focus-within:ring-spire-gold"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="flex flex-col gap-3.5 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4">
           {filteredTags.map(t => (
-            <div
+            <button
               key={t.id}
-              className={`p-4 transition-colors ${
+              type="button"
+              onClick={() => setSelectedTag(t)}
+              className={`text-left p-4 border-2 cursor-pointer transition-colors duration-100 flex flex-col justify-between gap-2 ${
                 isGoingDark
-                  ? 'bg-[#0b152c] border-2 border-black hover:border-[#38bdf8] shadow-[3px_3px_0px_#000000]'
-                  : 'rounded-xl bg-[#161822] border border-[#262c3d] hover:border-[#5e4713]'
+                  ? 'bg-[#03050b] border-black shadow-[4px_4px_0px_#000000] hover:border-[#38bdf8] hover:shadow-[6px_6px_0px_#000000]'
+                  : 'bg-ink-void border-stone-slate ink-shadow hover:border-spire-gold hover:crimson-shadow'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span
-                  className={`font-heading font-bold text-sm ${
-                    isGoingDark ? 'text-[#7dd3fc]' : 'text-[#e5b83b]'
-                  }`}
-                >
-                  {t.nameRu}
-                </span>
-                <span
-                  className={`text-[10px] font-mono uppercase px-1.5 py-0.5 ${
-                    isGoingDark
-                      ? 'bg-[#03050b] border border-black text-[#94a3b8]'
-                      : 'rounded bg-[#0d0e14] text-[#878072]'
-                  }`}
-                >
+              <div className="w-full space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <span
+                    className={`font-condensed text-xl font-bold uppercase leading-tight ${
+                      isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                    }`}
+                  >
+                    {t.nameRu}
+                  </span>
+                  <span
+                    className={`chamfer-tag px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                      t.type === 'Оружие'
+                        ? 'bg-hellboy-crimson text-pure-white'
+                        : 'bg-spire-gold text-ink-void'
+                    }`}
+                  >
+                    {t.type}
+                  </span>
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-ash-muted">
                   {t.nameEn}
-                </span>
+                </div>
+                <p className="font-body text-[12px] md:text-[13px] leading-relaxed text-bone-parchment">
+                  {t.desc}
+                </p>
               </div>
-              <p className={`text-xs leading-relaxed ${isGoingDark ? 'text-[#cbd5e1]' : 'text-[#c5beb3]'}`}>
-                {t.desc}
-              </p>
-            </div>
+            </button>
           ))}
         </div>
-      </div>
+      </SpireCard>
+
+      {/* Tag Dossier Modal */}
+      {selectedTag && (
+        <SpireModalShell onClose={() => setSelectedTag(null)} maxWidthClass="sm:max-w-xl">
+          <div
+            className={`px-5 py-4 border-b-2 flex items-start justify-between gap-3 ${
+              isGoingDark ? 'spire-modal-header border-black' : 'bg-ink-void border-stone-slate'
+            }`}
+          >
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span
+                  className={`chamfer-tag px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                    selectedTag.type === 'Оружие'
+                      ? 'bg-hellboy-crimson text-pure-white'
+                      : 'bg-spire-gold text-ink-void'
+                  }`}
+                >
+                  Свойство: {selectedTag.type}
+                </span>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-ash-muted">
+                  {selectedTag.nameEn}
+                </span>
+              </div>
+              <h3
+                className={`font-condensed text-2xl md:text-3xl font-bold uppercase leading-none ${
+                  isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                }`}
+              >
+                {selectedTag.nameRu}
+              </h3>
+            </div>
+
+            <SpireButton
+              variant="clear"
+              size="sm"
+              onClick={() => setSelectedTag(null)}
+              aria-label="Закрыть описание тега"
+              className="w-9 h-9 !px-0"
+            >
+              <X size={16} />
+            </SpireButton>
+          </div>
+
+          <div className="p-5 md:p-6 space-y-5 overflow-y-auto">
+            <div
+              className={`p-4 border-2 border-l-4 ${
+                isGoingDark
+                  ? 'bg-[#03050b] border-black border-l-[#38bdf8] shadow-[4px_4px_0px_#000000]'
+                  : 'bg-ink-void border-stone-slate border-l-hellboy-crimson ink-shadow'
+              }`}
+            >
+              <p className="font-body text-[14px] leading-relaxed text-bone-parchment">
+                {selectedTag.desc}
+              </p>
+            </div>
+
+            {matchingItemsForSelectedTag.length > 0 && (
+              <div className="space-y-2.5">
+                <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-spire-gold">
+                  Встречается у снаряжения ({matchingItemsForSelectedTag.length}):
+                </h4>
+                <div className="flex flex-wrap gap-1.5">
+                  {matchingItemsForSelectedTag.map(eq => (
+                    <span
+                      key={eq.id}
+                      className="px-2.5 py-1 bg-ink-void border border-stone-slate font-mono text-[11px] text-bone-parchment"
+                    >
+                      {eq.nameRu}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div
+            className={`px-5 py-3 border-t-2 flex justify-end ${
+              isGoingDark ? 'bg-[#03060e] border-black' : 'bg-ink-void border-stone-slate'
+            }`}
+          >
+            <SpireButton variant="crimson" size="sm" onClick={() => setSelectedTag(null)}>
+              Закрыть
+            </SpireButton>
+          </div>
+        </SpireModalShell>
+      )}
     </div>
   );
 };

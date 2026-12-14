@@ -1,7 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { Navbar, NavTab } from './components/layout/Navbar';
 import { ClassesList } from './components/classes/ClassesList';
-import { Flame, ArrowUp, Loader2 } from 'lucide-react';
 import { RouterProvider, useRouter } from './router/RouterContext';
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
 
@@ -25,18 +24,22 @@ const RulesAndTools = lazy(() =>
 const TabLoadingFallback: React.FC = () => {
   const { isGoingDark } = useTheme();
   return (
-    <div
-      className={`flex flex-col items-center justify-center min-h-[50vh] space-y-3 ${
-        isGoingDark ? 'text-[#38bdf8]' : 'text-[#c59b27]'
-      }`}
-    >
-      <Loader2 size={32} className={`animate-spin ${isGoingDark ? 'text-[#b91c1c]' : 'text-[#780016]'}`} />
-      <span
-        className={`text-xs font-heading tracking-widest uppercase ${
-          isGoingDark ? 'text-[#94a3b8]' : 'text-[#9f9584]'
+    <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
+      <div
+        className={`w-10 h-10 border-2 flex items-center justify-center ${
+          isGoingDark
+            ? 'bg-[#0a1224] border-black shadow-[3px_3px_0_#000000] text-[#38bdf8]'
+            : 'bg-ink-charcoal border-spire-gold text-spire-gold ink-shadow'
         }`}
       >
-        {isGoingDark ? 'Расшифровка архива Министерства...' : 'Загрузка данных Шпиля...'}
+        <span className="w-3 h-3 bg-hellboy-crimson animate-pulse" aria-hidden="true" />
+      </div>
+      <span
+        className={`text-[12px] font-mono font-bold tracking-widest uppercase ${
+          isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+        }`}
+      >
+        {isGoingDark ? 'РАСШИФРОВКА АРХИВА МИНИСТЕРСТВА...' : 'ЗАГРУЗКА ДАННЫХ ШПИЛЯ...'}
       </span>
     </div>
   );
@@ -71,27 +74,29 @@ const AppContent: React.FC = () => {
   return (
     <div
       className={`min-h-screen flex flex-col bg-transparent text-[var(--spire-text)] transition-colors duration-200 relative ${
-        isGoingDark ? 'selection:bg-[#b91c1c] selection:text-white' : 'selection:bg-[#780016] selection:text-white'
-      } ${isMapActive ? 'xl:h-[100dvh] xl:overflow-hidden' : ''}`}
+        isGoingDark
+          ? 'selection:bg-[#b91c1c] selection:text-white'
+          : 'selection:bg-hellboy-crimson selection:text-pure-white'
+      }`}
     >
-      {/* GPU-Accelerated Fixed Background & Corebook Vertical Lumen Beam */}
+      {/* Flat Comic Ink Backdrop & Optional Going Dark Lumen */}
       <div className="spire-bg-layer" />
       <div className="spire-corebook-lumen" aria-hidden="true" />
 
-      {/* Top Navigation */}
+      {/* Top Navigation (Stitch Mignola & Adrian Stone Shell) */}
       <Navbar
         currentTab={route.tab as NavTab}
-        onTabChange={(tab) => navigate({ tab })}
+        onTabChange={tab => navigate({ tab })}
       />
 
       {/* Main Content Area */}
       <main
         className={`flex-1 w-full mx-auto ${
           isMapActive
-            ? 'max-w-[1800px] p-2 sm:p-3 flex flex-col xl:h-[calc(100dvh-4rem)] xl:overflow-hidden'
+            ? 'max-w-[1440px] px-4 py-6 md:px-6 md:py-8 flex flex-col gap-6 md:gap-8'
             : route.tab === 'lore'
-            ? 'w-full px-4 sm:px-6 lg:px-10 pt-4 pb-8'
-            : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-8'
+              ? 'max-w-7xl px-4 py-6 md:px-6 md:py-10 flex flex-col gap-6 md:gap-8'
+              : 'max-w-7xl px-4 py-6 md:px-6 md:py-12 flex flex-col gap-6 md:gap-12'
         }`}
       >
         <Suspense fallback={<TabLoadingFallback />}>
@@ -116,56 +121,69 @@ const AppContent: React.FC = () => {
         </Suspense>
       </main>
 
-      {/* Atmospheric Footer */}
-      {!isMapActive && (
-        <footer
-          className={`mt-16 py-10 text-xs transition-colors ${
-            isGoingDark
-              ? 'bg-[#04070f] border-t-2 border-black text-[#94a3b8]'
-              : 'bg-[#07080c]/98 border-t border-[#3d2b0e] text-[#878072]'
-          }`}
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="text-center sm:text-left space-y-1">
-              <div
-                className={`font-heading font-bold text-sm flex items-center justify-center sm:justify-start gap-2 ${
-                  isGoingDark ? 'text-[#7dd3fc]' : 'text-[#c59b27]'
+      {/* Atmospheric Comic-Ink Footer */}
+      <footer
+        className={`mt-12 md:mt-16 py-8 md:py-10 border-t-2 transition-colors ${
+          isGoingDark
+            ? 'bg-[#04070f] border-black text-[#94a3b8]'
+            : 'bg-ink-charcoal border-stone-slate text-ash-muted'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span
+                className={`w-6 h-6 flex items-center justify-center font-display text-sm font-bold ${
+                  isGoingDark
+                    ? 'border-2 border-black shadow-[2px_2px_0_#000000] bg-[linear-gradient(90deg,#000000_46%,#f8fafc_46%,#f8fafc_54%,#0a1224_54%)] text-[#38bdf8]'
+                    : 'bg-hellboy-crimson border border-bone-parchment text-pure-white ink-shadow'
                 }`}
               >
-                <Flame size={16} className={isGoingDark ? 'text-[#b91c1c]' : 'text-[#780016]'} />
-                <span>ШПИЛЬ: Город Должен Пасть (Spire: The City Must Fall)</span>
-                {isGoingDark && <span className="spire-archive-stamp">СЕКРЕТНО</span>}
-              </div>
-              <p
-                className={`text-sm sm:text-base font-flavor italic leading-relaxed ${
-                  isGoingDark ? 'text-[#e2e8f0]' : 'text-[#ccc5b8]'
+                S
+              </span>
+              <span
+                className={`font-condensed font-bold text-base md:text-lg uppercase tracking-wider ${
+                  isGoingDark ? 'text-[#7dd3fc]' : 'text-spire-gold'
                 }`}
               >
-                «Мы не выбирали эту войну. Но мы сделаем так, чтобы солнце наконец зашло над башней аэльфиров.»
-              </p>
-              <p className={`text-[11px] ${isGoingDark ? 'text-[#64748b]' : 'text-[#635f57]'}`}>
-                {isGoingDark
-                  ? 'Засекреченный архив Министерства Нашей Сокрытой Госпожи.'
-                  : 'Русскоязычный справочник игрока и Мастера по материалам официальных книг правил.'}
-              </p>
+                ШПИЛЬ: Город Должен Пасть
+              </span>
+              <span className="font-mono text-[11px] font-bold text-ash-muted uppercase tracking-wider">
+                // SPIRE: THE CITY MUST FALL
+              </span>
+              {isGoingDark && <span className="spire-archive-stamp">СЕКРЕТНО</span>}
             </div>
 
-            <div className="flex items-center gap-4">
-              <button
-                onClick={scrollToTop}
-                className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors ${
-                  isGoingDark
-                    ? 'rounded-xs bg-[#0a1224] hover:bg-[#b91c1c] text-[#e2e8f0] border-2 border-black shadow-[3px_3px_0_#000000]'
-                    : 'rounded-lg bg-[#141620] hover:bg-[#780016] text-[#e0dacf] border border-[#2b3245]'
-                }`}
-              >
-                <ArrowUp size={14} />
-                <span>Наверх</span>
-              </button>
-            </div>
+            <blockquote
+              className={`border-l-2 md:border-l-4 pl-3 md:pl-4 py-0.5 font-display italic text-[16px] md:text-[17px] leading-relaxed ${
+                isGoingDark ? 'border-[#b91c1c] text-[#e2e8f0]' : 'border-hellboy-crimson text-bone-parchment'
+              }`}
+            >
+              «Мы не выбирали эту войну. Но мы сделаем так, чтобы солнце наконец зашло над башней аэльфиров.»
+            </blockquote>
+
+            <p className={`font-mono text-[11px] uppercase tracking-wider ${isGoingDark ? 'text-[#64748b]' : 'text-ash-muted'}`}>
+              {isGoingDark
+                ? 'Засекреченный архив Министерства Нашей Сокрытой Госпожи.'
+                : 'Русскоязычный справочник игрока и Мастера по материалам официальных книг правил.'}
+            </p>
           </div>
-        </footer>
-      )}
+
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className={`inline-flex items-center gap-2 px-4 py-2 font-mono text-[12px] font-bold uppercase tracking-wider border-2 transition-colors duration-100 cursor-pointer ${
+                isGoingDark
+                  ? 'bg-[#0a1224] hover:bg-[#b91c1c] text-[#e2e8f0] border-black shadow-[3px_3px_0_#000000]'
+                  : 'chamfer-btn bg-ink-void text-bone-parchment border-spire-gold hover:bg-spire-gold hover:text-ink-void ink-shadow'
+              }`}
+            >
+              <span>↑ Наверх</span>
+            </button>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

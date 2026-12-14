@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { X, Shield, Sparkles, BookOpen, Heart, Award, Users, CheckCircle2, ChevronRight, Zap } from 'lucide-react';
+import { X } from 'lucide-react';
 import { CharacterClass, AbilityTier } from '../../types/game';
 import { TagBadge } from '../common/TagBadge';
 import { useTheme } from '../../theme/ThemeContext';
+import { SpireButton, SpireCard, SpireModalShell, SpireTabs } from '@/components/ui';
 
 interface ClassModalProps {
   characterClass: CharacterClass;
@@ -15,11 +16,10 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
   const [activeTab, setActiveTab] = useState<'overview' | 'traits' | 'abilities'>('overview');
   const [selectedEquipmentChoices, setSelectedEquipmentChoices] = useState<Record<number, number>>({
     0: 0,
-    1: 0
+    1: 0,
   });
   const bodyScrollRef = React.useRef<HTMLDivElement>(null);
 
-  // Lock background body scroll while modal is open to eliminate background repaint lag
   useEffect(() => {
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -28,7 +28,6 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
     };
   }, []);
 
-  // Keyboard shortcut: close on Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -45,16 +44,14 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
   };
 
   const abilities = characterClass.abilities || [];
-  const filteredAbilities = abilities.filter(ab => {
-    return activeTier === 'all' || ab.tier === activeTier;
-  });
+  const filteredAbilities = abilities.filter(ab => activeTier === 'all' || ab.tier === activeTier);
 
   const tierLabels: Record<AbilityTier | 'all', string> = {
     all: 'Все способности',
     core: 'Ключевые',
     low: 'Малые',
     medium: 'Средние',
-    high: 'Высокого уровня'
+    high: 'Высокого уровня',
   };
 
   const tabItems: Array<{ id: 'overview' | 'traits' | 'abilities'; mobileLabel: string; desktopLabel: string }> = [
@@ -63,27 +60,27 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
     { id: 'abilities', mobileLabel: `3. Способности (${abilities.length})`, desktopLabel: `3. Древо Способностей (${abilities.length})` },
   ];
 
+  const boxClass = isGoingDark
+    ? 'bg-[#0a1224] border-2 border-black shadow-[4px_4px_0_#000000]'
+    : 'bg-ink-void border-2 border-stone-slate ink-shadow';
+
   const renderStatPills = (compact = false) => (
-    <div className={`flex flex-wrap gap-1.5 sm:gap-2 text-xs ${compact ? 'mt-3' : 'mt-4'}`}>
+    <div className={`flex flex-wrap gap-1.5 md:gap-2 ${compact ? 'mt-3' : 'mt-4'}`}>
       {characterClass.resistances?.map((res, i) => (
         <span
           key={i}
-          className={`px-2.5 py-1 font-medium flex items-center gap-1 ${
-            isGoingDark
-              ? 'bg-[#1a0a16] text-[#fda4af] border-2 border-black shadow-[2px_2px_0px_#000000] font-mono text-[11px]'
-              : 'rounded-md bg-[#2d1217] text-[#f2aab8] border border-[#780016]'
-          }`}
+          className="chamfer-tag px-2.5 py-1 bg-hellboy-crimson text-pure-white font-mono text-[10px] md:text-[11px] font-bold uppercase tracking-wider lining-nums"
         >
-          <Shield size={12} /> {res}
+          {res}
         </span>
       ))}
       {characterClass.skills?.map((sk, i) => (
         <span
           key={i}
-          className={`px-2.5 py-1 font-medium ${
+          className={`px-2.5 py-1 font-mono text-[10px] md:text-[11px] font-bold uppercase tracking-wider lining-nums border-2 ${
             isGoingDark
-              ? 'bg-[#0b1733] text-[#7dd3fc] border-2 border-black shadow-[2px_2px_0px_#000000] font-mono text-[11px]'
-              : 'rounded-md bg-[#192233] text-[#9fc2f5] border border-[#2b3c5c]'
+              ? 'bg-[#03050b] text-[#7dd3fc] border-black shadow-[2px_2px_0_#000000]'
+              : 'bg-ink-void text-bone-parchment border-stone-slate'
           }`}
         >
           Навык: {sk}
@@ -92,10 +89,10 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
       {characterClass.domains?.map((dom, i) => (
         <span
           key={i}
-          className={`px-2.5 py-1 font-medium ${
+          className={`px-2.5 py-1 font-mono text-[10px] md:text-[11px] font-bold uppercase tracking-wider lining-nums border-2 ${
             isGoingDark
-              ? 'bg-[#0f223d] text-[#e0f2fe] border-2 border-black shadow-[2px_2px_0px_#000000] font-mono text-[11px]'
-              : 'rounded-md bg-[#261f12] text-[#f0cb78] border border-[#54431e]'
+              ? 'bg-[#03050b] text-[#38bdf8] border-black shadow-[2px_2px_0_#000000]'
+              : 'bg-ink-void text-spire-gold border-spire-gold'
           }`}
         >
           Сфера: {dom}
@@ -105,331 +102,310 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
   );
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 md:p-6 overflow-hidden bg-black/92 animate-in fade-in duration-150"
-    >
+    <SpireModalShell onClose={onClose}>
+      {/* Mobile Sticky Compact Header */}
       <div
-        className={`relative w-full h-[100dvh] sm:h-auto sm:max-w-5xl sm:max-h-[92dvh] flex flex-col rounded-none overflow-hidden ${
-          isGoingDark
-            ? 'spire-modal-shell bg-[#081022] sm:border-2 border-black shadow-[8px_8px_0px_#000000] text-[#e2e8f0]'
-            : 'bg-[#11131a] sm:border border-[#5e4713] sm:rounded-2xl shadow-2xl text-[#e2dcd2]'
+        className={`sm:hidden flex-shrink-0 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b-2 ${
+          isGoingDark ? 'spire-modal-header border-black' : 'bg-ink-void border-stone-slate'
         }`}
-        onClick={(e) => e.stopPropagation()}
       >
-        {/* Mobile Sticky Compact Header (keeps <105px height so ~80% of 6.7" screen scrolls cleanly) */}
-        <div
-          className={`sm:hidden flex-shrink-0 px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 border-b ${
-            isGoingDark
-              ? 'spire-modal-header bg-gradient-to-r from-[#0d1730] via-[#091124] to-[#060b17] border-b-2 border-black'
-              : 'bg-gradient-to-r from-[#290710] via-[#1a121e] to-[#11131a] border-[#3d2b0e]'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="min-w-0">
-              <h2
-                className={`text-lg font-heading font-bold truncate leading-tight ${
-                  isGoingDark ? 'text-[#f0f6ff]' : 'text-[#e5b83b]'
-                }`}
-              >
-                {characterClass.nameRu}
-              </h2>
+        <div className="flex items-center justify-between gap-2 mb-2.5">
+          <div className="min-w-0">
+            <h2
+              className={`font-condensed text-xl font-bold uppercase truncate leading-tight ${
+                isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+              }`}
+            >
+              {characterClass.nameRu}
+            </h2>
+            <span className="font-mono text-[10px] font-bold tracking-widest uppercase block truncate text-ash-muted">
+              {characterClass.nameEn}
+            </span>
+          </div>
+          <SpireButton
+            variant="clear"
+            size="sm"
+            onClick={onClose}
+            aria-label="Закрыть"
+            title="Закрыть"
+            className="w-10 h-10 !px-0 flex-shrink-0"
+          >
+            <X size={18} />
+          </SpireButton>
+        </div>
+
+        <SpireTabs<'overview' | 'traits' | 'abilities'>
+          aria-label="Разделы класса"
+          value={activeTab}
+          onValueChange={handleTabSelect}
+          size="sm"
+          options={tabItems.map(tab => ({
+            value: tab.id,
+            label: tab.mobileLabel,
+          }))}
+        />
+      </div>
+
+      {/* Desktop Top Header Banner */}
+      <div
+        className={`hidden sm:block relative flex-shrink-0 p-6 md:p-8 border-b-2 ${
+          isGoingDark ? 'spire-modal-header border-black' : 'bg-ink-void border-stone-slate'
+        }`}
+      >
+        <div className="sm:absolute top-5 right-5 z-20">
+          <SpireButton
+            variant="clear"
+            size="md"
+            onClick={onClose}
+            aria-label="Закрыть"
+            title="Закрыть"
+            className="w-10 h-10 !px-0"
+          >
+            <X size={18} />
+          </SpireButton>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
+          {characterClass.image && (
+            <div
+              className={`w-28 h-36 md:w-32 md:h-44 overflow-hidden flex-shrink-0 border-2 ink-shadow ${
+                isGoingDark ? 'border-[#38BDF8] bg-[#0D1322]' : 'border-spire-gold bg-ink-charcoal'
+              }`}
+            >
+              <img
+                src={characterClass.image}
+                alt={characterClass.nameRu}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover object-top"
+                onError={e => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+              />
+            </div>
+          )}
+
+          <div className="flex-1 pr-10">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="chamfer-tag px-2.5 py-0.5 bg-hellboy-crimson text-pure-white font-mono text-[10px] font-bold uppercase tracking-wider lining-nums">
+                ДОСЬЕ КЛАССА
+              </span>
               <span
-                className={`text-[10px] tracking-widest uppercase block truncate ${
-                  isGoingDark ? 'font-mono text-[#7dd3fc]' : 'font-heading text-[#959085]'
+                className={`font-mono text-[11px] font-bold uppercase tracking-widest ${
+                  isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                 }`}
               >
                 {characterClass.nameEn}
               </span>
             </div>
-            <button
-              onClick={onClose}
-              className={`p-2 min-w-[40px] min-h-[40px] flex items-center justify-center transition-colors flex-shrink-0 ${
-                isGoingDark
-                  ? 'bg-[#03050b] hover:bg-[#b91c1c] text-[#e2e8f0] border-2 border-black shadow-[2px_2px_0px_#000000]'
-                  : 'rounded-full bg-black/50 hover:bg-[#780016] text-[#e0dacf] border border-[#3d2b0e]'
+
+            <h2
+              className={`font-condensed text-3xl md:text-[40px] leading-none font-bold uppercase tracking-wide ${
+                isGoingDark ? 'text-bone-parchment' : 'text-spire-gold'
               }`}
-              title="Закрыть"
             >
-              <X size={18} />
-            </button>
-          </div>
+              {characterClass.nameRu}
+            </h2>
 
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            {tabItems.map(tab => {
-              const isSelected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => handleTabSelect(tab.id)}
-                  className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    isGoingDark
-                      ? isSelected
-                        ? tab.id === 'abilities'
-                          ? 'font-mono bg-[#b91c1c] text-white border-2 border-black shadow-[2px_2px_0px_#000000]'
-                          : 'font-mono bg-[#38bdf8] text-[#03050b] border-2 border-black shadow-[2px_2px_0px_#000000]'
-                        : 'font-mono text-[#94a3b8] bg-[#040812] border border-[#1e315c] hover:text-white'
-                      : isSelected
-                        ? tab.id === 'abilities'
-                          ? 'rounded-lg font-heading bg-[#780016] text-white shadow border border-[#c59b27]'
-                          : 'rounded-lg font-heading bg-[#c59b27] text-black shadow'
-                        : 'rounded-lg font-heading text-[#959085] bg-[#161822] hover:text-[#e0dacf]'
-                  }`}
-                >
-                  {tab.mobileLabel}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Desktop Top Header Banner (hidden on mobile < sm) */}
-        <div
-          className={`hidden sm:block relative overflow-hidden flex-shrink-0 p-6 sm:p-8 border-b ${
-            isGoingDark
-              ? 'spire-modal-header bg-gradient-to-r from-[#0d1730] via-[#091124] to-[#060b17] border-b-2 border-black'
-              : 'bg-gradient-to-r from-[#290710] via-[#1a121e] to-[#11131a] border-[#3d2b0e]'
-          }`}
-        >
-          {isGoingDark && (
-            <div className="spire-ink-hatch absolute inset-y-0 right-0 w-1/3 pointer-events-none opacity-45" />
-          )}
-          <button
-            onClick={onClose}
-            className={`relative z-20 sm:absolute top-4 right-4 p-2 transition-colors ${
-              isGoingDark
-                ? 'bg-[#03050b] hover:bg-[#b91c1c] text-[#e2e8f0] border-2 border-black shadow-[3px_3px_0px_#000000]'
-                : 'rounded-full bg-black/50 hover:bg-[#780016] text-[#e0dacf] border border-[#3d2b0e]'
-            }`}
-            title="Закрыть"
-          >
-            <X size={20} />
-          </button>
-
-          <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
-            {characterClass.image && (
-              <div
-                className={`w-24 h-32 sm:w-32 sm:h-44 overflow-hidden flex-shrink-0 ${
-                  isGoingDark
-                    ? 'border-2 border-black shadow-[5px_5px_0px_#000000] bg-[#03050b]'
-                    : 'rounded-xl border-2 border-[#c59b27] shadow-2xl bg-black'
+            {characterClass.quote && (
+              <blockquote
+                className={`mt-3 border-l-4 pl-4 py-0.5 italic font-display text-[17px] md:text-[19px] leading-relaxed ${
+                  isGoingDark ? 'border-[#38BDF8] text-[#CBD5E1]' : 'border-hellboy-crimson text-bone-parchment'
                 }`}
               >
-                <img
-                  src={characterClass.image}
-                  alt={characterClass.nameRu}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover object-top"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                />
+                {characterClass.quote}
+              </blockquote>
+            )}
+
+            {characterClass.whoIs && (
+              <div
+                className={`mt-2.5 font-mono text-[12px] font-bold uppercase tracking-wider ${
+                  isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                }`}
+              >
+                {characterClass.whoIs}
               </div>
             )}
 
-            <div className="flex-1">
-              {isGoingDark && (
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="spire-archive-stamp">ДОСЬЕ КЛАССА</span>
-                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#7dd3fc]">
-                    АРХИВ МИНИСТЕРСТВА
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center gap-3 flex-wrap">
-                <h2
-                  className={`text-2xl sm:text-4xl font-heading font-bold ${
-                    isGoingDark ? 'text-[#f0f6ff] tracking-wide' : 'text-[#e5b83b]'
-                  }`}
-                >
-                  {characterClass.nameRu}
-                </h2>
-                <span
-                  className={`text-sm tracking-widest uppercase ${
-                    isGoingDark ? 'font-mono text-[#7dd3fc]' : 'font-heading text-[#959085]'
-                  }`}
-                >
-                  {characterClass.nameEn}
-                </span>
-              </div>
-
-              {/* Exact Starter Quote */}
-              {characterClass.quote && (
-                <p
-                  className={`mt-2 text-lg sm:text-xl font-flavor italic border-l-4 pl-3.5 leading-relaxed ${
-                    isGoingDark ? 'text-[#e2e8f0] border-[#38bdf8]' : 'text-[#f5efe3] border-[#780016]'
-                  }`}
-                >
-                  {characterClass.quote}
-                </p>
-              )}
-
-              {/* Who Is line */}
-              {characterClass.whoIs && (
-                <div
-                  className={`mt-2 text-sm sm:text-base font-heading font-semibold flex items-center gap-2 ${
-                    isGoingDark ? 'text-[#7dd3fc]' : 'text-[#c59b27]'
-                  }`}
-                >
-                  <Sparkles
-                    size={15}
-                    className={`flex-shrink-0 ${isGoingDark ? 'text-[#38bdf8]' : 'text-[#e5b83b]'}`}
-                  />
-                  <span>{characterClass.whoIs}</span>
-                </div>
-              )}
-
-              {/* Resistance and Domain Pills */}
-              {renderStatPills()}
-            </div>
-          </div>
-
-          {/* Navigation Bar inside desktop modal */}
-          <div
-            className={`mt-6 pt-4 border-t flex gap-2 ${
-              isGoingDark ? 'border-black/80' : 'border-[#312517]'
-            }`}
-          >
-            {tabItems.map(tab => {
-              const isSelected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => handleTabSelect(tab.id)}
-                  className={`px-4 py-1.5 text-xs font-semibold transition-colors ${
-                    isGoingDark
-                      ? isSelected
-                        ? tab.id === 'abilities'
-                          ? 'font-mono bg-[#b91c1c] text-white border-2 border-black shadow-[3px_3px_0px_#000000]'
-                          : 'font-mono bg-[#38bdf8] text-[#03050b] border-2 border-black shadow-[3px_3px_0px_#000000]'
-                        : 'font-mono text-[#94a3b8] bg-[#040812] border border-[#1e315c] hover:text-white hover:border-[#38bdf8]'
-                      : isSelected
-                        ? tab.id === 'abilities'
-                          ? 'rounded-lg font-heading bg-[#780016] text-white shadow border border-[#c59b27]'
-                          : 'rounded-lg font-heading bg-[#c59b27] text-black shadow'
-                        : 'rounded-lg font-heading text-[#959085] hover:text-[#e0dacf] hover:bg-[#1f2230]'
-                  }`}
-                >
-                  {tab.desktopLabel}
-                </button>
-              );
-            })}
+            {renderStatPills()}
           </div>
         </div>
 
-        {/* Modal Body with Hardware-Accelerated Smooth Scroll */}
-        <div ref={bodyScrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-8 space-y-5 sm:space-y-6">
-          {/* TAB 1: OVERVIEW & LORE (EXACT PDF BREAKDOWN) */}
-          {activeTab === 'overview' && (
-            <div className="space-y-5 sm:space-y-6">
-              {/* Mobile-only Scrollable Class Dossier Header */}
-              <div
-                className={`sm:hidden pb-5 border-b space-y-3 ${
-                  isGoingDark ? 'border-black' : 'border-[#252838]'
-                }`}
-              >
-                <div className="flex items-start gap-3.5">
-                  {characterClass.image && (
-                    <div
-                      className={`w-20 h-28 overflow-hidden flex-shrink-0 ${
-                        isGoingDark
-                          ? 'border-2 border-black shadow-[3px_3px_0px_#000000] bg-[#03050b]'
-                          : 'rounded-xl border-2 border-[#c59b27] shadow-xl bg-black'
+        {/* Navigation Bar inside desktop modal */}
+        <div
+          className={`mt-6 pt-4 border-t-2 ${
+            isGoingDark ? 'border-[#1E293B]' : 'border-stone-slate'
+          }`}
+        >
+          <SpireTabs<'overview' | 'traits' | 'abilities'>
+            aria-label="Разделы класса"
+            value={activeTab}
+            onValueChange={handleTabSelect}
+            size="md"
+            options={tabItems.map(tab => ({
+              value: tab.id,
+              label: tab.desktopLabel,
+            }))}
+          />
+        </div>
+      </div>
+
+      {/* Modal Body */}
+      <div
+        ref={bodyScrollRef}
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 md:p-8 space-y-5 md:space-y-6"
+      >
+        {/* TAB 1: OVERVIEW & LORE */}
+        {activeTab === 'overview' && (
+          <div className="space-y-5 md:space-y-6">
+            {/* Mobile-only Scrollable Dossier Header */}
+            <div
+              className={`sm:hidden pb-5 border-b-2 space-y-3 ${
+                isGoingDark ? 'border-[#1E293B]' : 'border-stone-slate'
+              }`}
+            >
+              <div className="flex items-start gap-3.5">
+                {characterClass.image && (
+                  <div
+                    className={`w-20 h-28 overflow-hidden flex-shrink-0 border-2 ink-shadow ${
+                      isGoingDark ? 'border-[#38BDF8] bg-[#05070E]' : 'border-spire-gold bg-ink-void'
+                    }`}
+                  >
+                    <img
+                      src={characterClass.image}
+                      alt={characterClass.nameRu}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-top"
+                      onError={e => {
+                        (e.target as HTMLElement).style.display = 'none';
+                      }}
+                    />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1 space-y-2">
+                  {characterClass.quote && (
+                    <blockquote
+                      className={`border-l-2 pl-3 italic font-display text-[15px] leading-snug ${
+                        isGoingDark ? 'border-[#38BDF8] text-[#E6DFD3]' : 'border-hellboy-crimson text-bone-parchment'
                       }`}
                     >
-                      <img
-                        src={characterClass.image}
-                        alt={characterClass.nameRu}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover object-top"
-                        onError={(e) => {
-                          (e.target as HTMLElement).style.display = 'none';
-                        }}
-                      />
+                      {characterClass.quote}
+                    </blockquote>
+                  )}
+                  {characterClass.whoIs && (
+                    <div
+                      className={`font-mono text-[11px] font-bold leading-snug ${
+                        isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                      }`}
+                    >
+                      {characterClass.whoIs}
                     </div>
                   )}
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    {characterClass.quote && (
-                      <p
-                        className={`text-sm font-flavor italic border-l-2 pl-2.5 leading-snug ${
-                          isGoingDark ? 'text-[#e2e8f0] border-[#38bdf8]' : 'text-[#f5efe3] border-[#780016]'
-                        }`}
-                      >
-                        {characterClass.quote}
-                      </p>
-                    )}
-                    {characterClass.whoIs && (
-                      <div
-                        className={`text-xs font-heading font-semibold flex items-start gap-1.5 leading-snug ${
-                          isGoingDark ? 'text-[#7dd3fc]' : 'text-[#c59b27]'
-                        }`}
-                      >
-                        <Sparkles
-                          size={13}
-                          className={`flex-shrink-0 mt-0.5 ${isGoingDark ? 'text-[#38bdf8]' : 'text-[#e5b83b]'}`}
-                        />
-                        <span>{characterClass.whoIs}</span>
-                      </div>
-                    )}
-                  </div>
                 </div>
-                {renderStatPills(true)}
               </div>
-              {/* In a nutshell */}
-              {characterClass.inANutshell && (
-                <div
-                  className={`p-5 space-y-2 ${
-                    isGoingDark
-                      ? 'bg-[#0b152c] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                      : 'bg-[#171a26] rounded-2xl border border-[#2b3347]'
-                  }`}
-                >
-                  <h4
-                    className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${
-                      isGoingDark ? 'font-mono text-[#7dd3fc]' : 'font-heading text-[#c59b27]'
-                    }`}
-                  >
-                    <BookOpen size={15} /> В двух словах
-                  </h4>
-                  <p
-                    className={`text-sm sm:text-base leading-relaxed ${
-                      isGoingDark ? 'text-[#e2e8f0]' : 'text-[#e5e0d3]'
-                    }`}
-                  >
-                    {characterClass.inANutshell}
-                  </p>
-                </div>
-              )}
+              {renderStatPills(true)}
+            </div>
 
-              {/* Core Mechanics Breakdown from PDF */}
-              {characterClass.keyMechanics && characterClass.keyMechanics.length > 0 && (
-                <div
-                  className={`p-5 space-y-3 ${
-                    isGoingDark
-                      ? 'bg-[#0a1224] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                      : 'bg-[#151722] rounded-2xl border border-[#262c3e]'
+            {/* In a nutshell */}
+            {characterClass.inANutshell && (
+              <div className={`${boxClass} p-4 md:p-5 space-y-2`}>
+                <h4
+                  className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                    isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                   }`}
                 >
+                  В двух словах
+                </h4>
+                <p className="font-body text-[14px] md:text-[15px] leading-relaxed text-bone-parchment">
+                  {characterClass.inANutshell}
+                </p>
+              </div>
+            )}
+
+            {/* Stitch 2-Column Dossier Grid: СОПРОТИВЛЕНИЯ + КЛЮЧЕВАЯ МЕХАНИКА */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+              <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
+                <h4
+                  className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                    isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                  }`}
+                >
+                  Сопротивления и доступы
+                </h4>
+                <div className="space-y-3 font-body text-[12px] md:text-[14px]">
+                  {characterClass.resistances && characterClass.resistances.length > 0 && (
+                    <div>
+                      <span className="font-mono text-[11px] font-bold uppercase text-ash-muted block mb-1.5">
+                        Свободные ячейки сопротивления
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {characterClass.resistances.map((res, i) => (
+                          <span
+                            key={i}
+                            className="chamfer-tag px-2.5 py-1 bg-hellboy-crimson text-pure-white font-mono text-[11px] font-bold uppercase tracking-wider lining-nums"
+                          >
+                            {res}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {characterClass.skills && characterClass.skills.length > 0 && (
+                    <div>
+                      <span className="font-mono text-[11px] font-bold uppercase text-ash-muted block mb-1.5">
+                        Навыки класса
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {characterClass.skills.map((sk, i) => (
+                          <span
+                            key={i}
+                            className="px-2.5 py-1 bg-ink-charcoal border border-stone-slate text-bone-parchment font-mono text-[11px] font-bold uppercase tracking-wider"
+                          >
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {characterClass.domains && characterClass.domains.length > 0 && (
+                    <div>
+                      <span className="font-mono text-[11px] font-bold uppercase text-ash-muted block mb-1.5">
+                        Доступные сферы
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {characterClass.domains.map((dom, i) => (
+                          <span
+                            key={i}
+                            className="px-2.5 py-1 bg-ink-charcoal border border-spire-gold text-spire-gold font-mono text-[11px] font-bold uppercase tracking-wider"
+                          >
+                            {dom}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {characterClass.keyMechanics && characterClass.keyMechanics.length > 0 && (
+                <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
                   <h4
-                    className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${
-                      isGoingDark ? 'font-mono text-[#7dd3fc]' : 'font-heading text-[#e5b83b]'
+                    className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                      isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                     }`}
                   >
-                    <Zap size={15} className={isGoingDark ? 'text-[#38bdf8]' : 'text-[#c59b27]'} /> Ключевая механика класса
+                    Ключевая механика
                   </h4>
                   <ul className="space-y-2.5">
                     {characterClass.keyMechanics.map((km, i) => (
                       <li
                         key={i}
-                        className={`flex items-start gap-2.5 text-xs leading-relaxed ${
-                          isGoingDark ? 'text-[#cbd5e1]' : 'text-[#ccc5b8]'
-                        }`}
+                        className="flex items-start gap-2.5 font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment"
                       >
                         <span
-                          className={`w-1.5 h-1.5 mt-1.5 flex-shrink-0 ${
-                            isGoingDark ? 'bg-[#38bdf8]' : 'rounded-full bg-[#c59b27]'
+                          className={`w-1.5 h-1.5 mt-2 flex-shrink-0 ${
+                            isGoingDark ? 'bg-[#38BDF8]' : 'bg-hellboy-crimson'
                           }`}
                         />
                         <span>{km}</span>
@@ -438,226 +414,169 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
                   </ul>
                 </div>
               )}
-
-              {/* What will you do */}
-              {characterClass.whatWillYouDo && characterClass.whatWillYouDo.length > 0 && (
-                <div
-                  className={`p-5 space-y-3 ${
-                    isGoingDark
-                      ? 'bg-[#0a1224] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                      : 'bg-[#151722] rounded-2xl border border-[#262c3e]'
-                  }`}
-                >
-                  <h4
-                    className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${
-                      isGoingDark ? 'font-mono text-[#7dd3fc]' : 'font-heading text-[#e5b83b]'
-                    }`}
-                  >
-                    <CheckCircle2 size={15} className={isGoingDark ? 'text-[#38bdf8]' : 'text-[#86efac]'} /> Что вы будете делать в игре?
-                  </h4>
-                  <ul className="space-y-2">
-                    {characterClass.whatWillYouDo.map((wd, i) => (
-                      <li
-                        key={i}
-                        className={`flex items-start gap-2 text-xs leading-relaxed ${
-                          isGoingDark ? 'text-[#cbd5e1]' : 'text-[#ccc5b8]'
-                        }`}
-                      >
-                        <ChevronRight
-                          size={14}
-                          className={`mt-0.5 flex-shrink-0 ${isGoingDark ? 'text-[#38bdf8]' : 'text-[#86efac]'}`}
-                        />
-                        <span>{wd}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Summary / Conclusion */}
-              {characterClass.summary && (
-                <div
-                  className={`p-5 space-y-2 ${
-                    isGoingDark
-                      ? 'bg-[#1a0a16] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                      : 'bg-[#1c1218] rounded-2xl border border-[#521c27]'
-                  }`}
-                >
-                  <h4
-                    className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${
-                      isGoingDark ? 'font-mono text-[#fda4af]' : 'font-heading text-[#f2aab8]'
-                    }`}
-                  >
-                    <Award size={15} /> Итог: Кому подходит этот класс
-                  </h4>
-                  <p
-                    className={`text-xs sm:text-sm leading-relaxed ${
-                      isGoingDark ? 'text-[#e2e8f0]' : 'text-[#e0dacf]'
-                    }`}
-                  >
-                    {characterClass.summary}
-                  </p>
-                </div>
-              )}
             </div>
-          )}
 
-          {/* TAB 2: TRAITS, BONDS & EQUIPMENT */}
-          {activeTab === 'traits' && (
-            <div className="space-y-6">
-              {/* Refresh Box */}
-              {characterClass.refresh && (
-                <div
-                  className={`p-5 flex items-start gap-3 ${
-                    isGoingDark
-                      ? 'bg-[#1a0a16] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                      : 'bg-[#1e1317] rounded-2xl border border-[#521c27]'
+            {/* What will you do */}
+            {characterClass.whatWillYouDo && characterClass.whatWillYouDo.length > 0 && (
+              <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
+                <h4
+                  className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                    isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                   }`}
                 >
-                  <Heart
-                    className={`mt-1 flex-shrink-0 ${isGoingDark ? 'text-[#f43f5e]' : 'text-[#e64c65]'}`}
-                    size={20}
-                  />
-                  <div>
-                    <h4
-                      className={`text-xs font-bold uppercase tracking-wider ${
-                        isGoingDark ? 'font-mono text-[#fda4af]' : 'font-heading text-[#e64c65]'
-                      }`}
+                  Что вы будете делать в игре?
+                </h4>
+                <ul className="space-y-2">
+                  {characterClass.whatWillYouDo.map((wd, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment"
                     >
-                      Отдушина (Refresh)
-                    </h4>
-                    <p
-                      className={`text-sm mt-1 font-medium leading-relaxed ${
-                        isGoingDark ? 'text-[#e2e8f0]' : 'text-[#e0dacf]'
-                      }`}
-                    >
-                      {characterClass.refresh}
-                    </p>
-                  </div>
-                </div>
-              )}
+                      <span className={`font-mono font-bold flex-shrink-0 ${isGoingDark ? 'text-[#38BDF8]' : 'text-spire-gold'}`}>
+                        ›
+                      </span>
+                      <span>{wd}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-              {/* Bonds (Связи) */}
-              {characterClass.bonds && characterClass.bonds.length > 0 && (
+            {/* Summary */}
+            {characterClass.summary && (
+              <div
+                className={`p-4 md:p-5 space-y-2 border-2 border-l-4 ink-shadow ${
+                  isGoingDark
+                    ? 'bg-[#05070E] border-[#1E293B] border-l-[#38BDF8]'
+                    : 'bg-ink-void border-stone-slate border-l-hellboy-crimson'
+                }`}
+              >
+                <h4
+                  className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                    isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                  }`}
+                >
+                  Итог: Кому подходит этот класс
+                </h4>
+                <p className="font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment">
+                  {characterClass.summary}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 2: TRAITS, BONDS & EQUIPMENT */}
+        {activeTab === 'traits' && (
+          <div className="space-y-5 md:space-y-6">
+            {characterClass.refresh && (
+              <div
+                className={`p-4 md:p-5 border-2 border-l-4 ink-shadow ${
+                  isGoingDark
+                    ? 'bg-[#05070E] border-[#1E293B] border-l-hellboy-crimson'
+                    : 'bg-ink-void border-stone-slate border-l-hellboy-crimson'
+                }`}
+              >
+                <h4
+                  className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                    isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                  }`}
+                >
+                  Отдушина (Refresh)
+                </h4>
+                <p className="font-body text-[13px] md:text-[14px] mt-1 leading-relaxed text-bone-parchment">
+                  {characterClass.refresh}
+                </p>
+              </div>
+            )}
+
+            {characterClass.bonds && characterClass.bonds.length > 0 && (
+              <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
+                <h4
+                  className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                    isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                  }`}
+                >
+                  Связи персонажа (Bonds)
+                </h4>
+                <p className="font-body text-[13px] text-ash-muted">
+                  При создании персонажа ответьте на эти сюжетные вопросы, чтобы вплести героя в мир Шпиля и команду:
+                </p>
+                <ul className="space-y-2.5">
+                  {characterClass.bonds.map((bond, i) => (
+                    <li
+                      key={i}
+                      className={`p-3.5 border font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment ${
+                        isGoingDark ? 'bg-[#0D1322] border-[#1E293B]' : 'bg-ink-charcoal border-stone-slate'
+                      }`}
+                    >
+                      {bond}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {characterClass.equipment ? (
+              <div className={`${boxClass} p-4 md:p-5 space-y-5`}>
                 <div
-                  className={`p-5 space-y-3 ${
-                    isGoingDark
-                      ? 'bg-[#0a1224] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                      : 'bg-[#151722] rounded-2xl border border-[#282e42]'
+                  className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-3 border-b-2 ${
+                    isGoingDark ? 'border-[#1E293B]' : 'border-stone-slate'
                   }`}
                 >
                   <h4
-                    className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${
-                      isGoingDark ? 'font-mono text-[#7dd3fc]' : 'font-heading text-[#c59b27]'
+                    className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                      isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                     }`}
                   >
-                    <Users size={16} /> Связи персонажа (Bonds)
+                    Стартовая Экипировка (Equipment)
                   </h4>
-                  <p className={`text-xs ${isGoingDark ? 'text-[#94a3b8]' : 'text-[#878072]'}`}>
-                    При создании персонажа ответьте на эти сюжетные вопросы, чтобы вплести героя в мир Шпиля и команду:
-                  </p>
-                  <ul className="space-y-2.5">
-                    {characterClass.bonds.map((bond, i) => (
-                      <li
-                        key={i}
-                        className={`p-3.5 text-xs sm:text-sm leading-relaxed ${
-                          isGoingDark
-                            ? 'bg-[#040812] border-2 border-black text-[#dbeafe]'
-                            : 'rounded-xl bg-[#0e1017] border border-[#222738] text-[#ddd7cb]'
-                        }`}
-                      >
-                        {bond}
-                      </li>
-                    ))}
-                  </ul>
+                  <span className="font-mono text-[11px] font-bold uppercase text-ash-muted">
+                    Выберите подходящий стартовый комплект
+                  </span>
                 </div>
-              )}
 
-              {/* Starting Equipment */}
-              {characterClass.equipment ? (
-                <div
-                  className={`p-5 space-y-5 ${
-                    isGoingDark
-                      ? 'bg-[#0a1224] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                      : 'bg-[#151722] rounded-2xl border border-[#282e42]'
-                  }`}
-                >
-                  <div
-                    className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-3 border-b ${
-                      isGoingDark ? 'border-black' : 'border-[#232738]'
-                    }`}
-                  >
-                    <h4
-                      className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${
-                        isGoingDark ? 'font-mono text-[#7dd3fc]' : 'font-heading text-[#c59b27]'
+                {characterClass.equipment.fixed && characterClass.equipment.fixed.length > 0 && (
+                  <div className="space-y-2">
+                    <div
+                      className={`font-mono text-[11px] font-bold uppercase tracking-wider ${
+                        isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                       }`}
                     >
-                      <BookOpen size={16} /> Стартовая Экипировка (Equipment)
-                    </h4>
-                    <span className={`text-[11px] ${isGoingDark ? 'text-[#94a3b8]' : 'text-[#959085]'}`}>
-                      Выберите подходящий стартовый комплект
-                    </span>
-                  </div>
-
-                  {/* Guaranteed Base Items */}
-                  {characterClass.equipment.fixed && characterClass.equipment.fixed.length > 0 && (
-                    <div className="space-y-2">
-                      <div
-                        className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${
-                          isGoingDark ? 'font-mono text-[#7dd3fc]' : 'font-heading text-[#86efac]'
-                        }`}
-                      >
-                        <CheckCircle2 size={14} />
-                        <span>Гарантированная базовая экипировка</span>
-                      </div>
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {characterClass.equipment.fixed.map((item, i) => (
-                          <li
-                            key={i}
-                            className={`p-3 text-xs sm:text-sm flex items-center gap-2 ${
-                              isGoingDark
-                                ? 'bg-[#040812] border-2 border-black text-[#e2e8f0]'
-                                : 'rounded-xl bg-[#0e1017] border border-[#1e2f24] text-[#e0dacf]'
-                            }`}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 flex-shrink-0 ${
-                                isGoingDark ? 'bg-[#38bdf8]' : 'rounded-full bg-[#86efac]'
-                              }`}
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      Гарантированная базовая экипировка
                     </div>
-                  )}
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {characterClass.equipment.fixed.map((item, i) => (
+                        <li
+                          key={i}
+                          className={`p-3 border font-body text-[12px] md:text-[13px] flex items-center gap-2 text-bone-parchment ${
+                            isGoingDark ? 'bg-[#0D1322] border-[#1E293B]' : 'bg-ink-charcoal border-stone-slate'
+                          }`}
+                        >
+                          <span className="w-1.5 h-1.5 flex-shrink-0 bg-spire-gold" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
-                  {/* Mutually Exclusive Choice Groups */}
-                  {characterClass.equipment.choiceGroups && characterClass.equipment.choiceGroups.map((group, groupIdx) => (
+                {characterClass.equipment.choiceGroups &&
+                  characterClass.equipment.choiceGroups.map((group, groupIdx) => (
                     <div key={groupIdx} className="space-y-3 pt-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span
-                            className={`w-2 h-2 ${
-                              isGoingDark ? 'bg-[#38bdf8]' : 'rounded-full bg-[#e5b83b]'
-                            }`}
-                          />
+                          <span className="w-2 h-2 bg-hellboy-crimson" />
                           <h5
-                            className={`text-xs font-bold uppercase tracking-wider ${
-                              isGoingDark ? 'font-mono text-[#e0f2fe]' : 'font-heading text-[#e5b83b]'
+                            className={`font-mono text-[12px] font-bold uppercase tracking-wider ${
+                              isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                             }`}
                           >
                             {group.name}
                           </h5>
                         </div>
-                        <span
-                          className={`px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                            isGoingDark
-                              ? 'font-mono bg-[#b91c1c] text-white border-2 border-black'
-                              : 'rounded font-heading bg-[#3b1c12] text-[#f2a878] border border-[#6b331f]'
-                          }`}
-                        >
-                          Взаимоисключающий выбор (1 из {group.options.length})
+                        <span className="chamfer-tag px-2.5 py-0.5 bg-hellboy-crimson text-pure-white font-mono text-[10px] font-bold uppercase tracking-wider">
+                          1 из {group.options.length}
                         </span>
                       </div>
 
@@ -667,44 +586,42 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
                           return (
                             <div
                               key={optIdx}
-                              onClick={() => setSelectedEquipmentChoices(prev => ({ ...prev, [groupIdx]: optIdx }))}
-                              className={`p-4 border transition-colors cursor-pointer flex flex-col justify-between space-y-3 ${
-                                isGoingDark
-                                  ? isSelected
-                                    ? 'bg-[#0d1c3d] border-2 border-[#38bdf8] shadow-[4px_4px_0px_#000000]'
-                                    : 'bg-[#040812] border-2 border-black hover:border-[#38bdf8]/70 opacity-85 hover:opacity-100'
-                                  : isSelected
-                                    ? 'rounded-xl bg-[#221a14] border-[#c59b27] shadow-lg shadow-[#c59b27]/15 ring-1 ring-[#c59b27]'
-                                    : 'rounded-xl bg-[#0e1017] border-[#252a3b] hover:border-[#5e4713] opacity-80 hover:opacity-100'
+                              onClick={() =>
+                                setSelectedEquipmentChoices(prev => ({ ...prev, [groupIdx]: optIdx }))
+                              }
+                              className={`p-4 border-2 transition-colors cursor-pointer flex flex-col justify-between space-y-3 ${
+                                isSelected
+                                  ? isGoingDark
+                                    ? 'bg-[#0D1322] border-[#38BDF8] crimson-shadow'
+                                    : 'bg-ink-charcoal border-spire-gold crimson-shadow'
+                                  : isGoingDark
+                                    ? 'bg-[#05070E] border-[#1E293B] hover:border-[#38BDF8]'
+                                    : 'bg-ink-void border-stone-slate hover:border-spire-gold'
                               }`}
                             >
                               <div className="space-y-2">
                                 <div className="flex items-center justify-between gap-2">
                                   <span
-                                    className={`font-bold text-xs ${
-                                      isGoingDark
-                                        ? isSelected
-                                          ? 'font-mono text-[#7dd3fc]'
-                                          : 'font-mono text-[#cbd5e1]'
-                                        : isSelected
-                                          ? 'font-heading text-[#f0cb78]'
-                                          : 'font-heading text-[#c5beb3]'
+                                    className={`font-mono text-[12px] font-bold uppercase ${
+                                      isSelected
+                                        ? isGoingDark
+                                          ? 'text-[#7DD3FC]'
+                                          : 'text-spire-gold'
+                                        : 'text-ash-muted'
                                     }`}
                                   >
                                     {opt.label}
                                   </span>
                                   <div
-                                    className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 ${
-                                      isGoingDark
-                                        ? isSelected
-                                          ? 'border-black bg-[#38bdf8] text-black'
-                                          : 'border-[#334155]'
-                                        : isSelected
-                                          ? 'border-[#c59b27] bg-[#c59b27] text-black'
-                                          : 'border-[#4a526b]'
+                                    className={`w-4 h-4 border-2 flex items-center justify-center flex-shrink-0 ${
+                                      isSelected
+                                        ? isGoingDark
+                                          ? 'border-[#38BDF8] bg-[#38BDF8] text-[#05070E]'
+                                          : 'border-spire-gold bg-spire-gold text-ink-void'
+                                        : 'border-stone-slate'
                                     }`}
                                   >
-                                    {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-black" />}
+                                    {isSelected && <span className="w-1.5 h-1.5 bg-ink-void" />}
                                   </div>
                                 </div>
 
@@ -712,13 +629,9 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
                                   {opt.items.map((it, itemIdx) => (
                                     <li
                                       key={itemIdx}
-                                      className={`text-xs sm:text-sm leading-relaxed flex items-start gap-1.5 ${
-                                        isGoingDark ? 'text-[#e2e8f0]' : 'text-[#ddd7cb]'
-                                      }`}
+                                      className="font-body text-[12px] md:text-[13px] leading-relaxed flex items-start gap-1.5 text-bone-parchment"
                                     >
-                                      <span className={isGoingDark ? 'text-[#38bdf8] mt-0.5' : 'text-[#c59b27] mt-0.5'}>
-                                        ›
-                                      </span>
+                                      <span className="text-spire-gold mt-0.5">›</span>
                                       <span>{it}</span>
                                     </li>
                                   ))}
@@ -726,13 +639,7 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
                               </div>
 
                               {opt.note && (
-                                <p
-                                  className={`text-[11px] italic pt-2 border-t leading-tight ${
-                                    isGoingDark
-                                      ? 'text-[#94a3b8] border-black/80'
-                                      : 'text-[#959085] border-[#29221b]'
-                                  }`}
-                                >
+                                <p className="text-[11px] italic pt-2 border-t border-stone-slate leading-tight text-ash-muted">
                                   {opt.note}
                                 </p>
                               )}
@@ -742,166 +649,116 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
                       </div>
                     </div>
                   ))}
-                </div>
-              ) : (
-                characterClass.startingEquipment && characterClass.startingEquipment.length > 0 && (
-                  <div
-                    className={`p-5 space-y-3 ${
-                      isGoingDark
-                        ? 'bg-[#0a1224] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                        : 'bg-[#151722] rounded-2xl border border-[#282e42]'
+              </div>
+            ) : (
+              characterClass.startingEquipment &&
+              characterClass.startingEquipment.length > 0 && (
+                <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
+                  <h4
+                    className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                      isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                     }`}
                   >
-                    <h4
-                      className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${
-                        isGoingDark ? 'font-mono text-[#7dd3fc]' : 'font-heading text-[#c59b27]'
-                      }`}
-                    >
-                      <BookOpen size={16} /> Стартовая Экипировка (Equipment)
-                    </h4>
-                    <ul className="space-y-2">
-                      {characterClass.startingEquipment.map((eq, i) => (
-                        <li
-                          key={i}
-                          className={`p-3.5 text-xs sm:text-sm leading-relaxed ${
-                            isGoingDark
-                              ? 'bg-[#040812] border-2 border-black text-[#e2e8f0]'
-                              : 'rounded-xl bg-[#0e1017] border border-[#222738] text-[#ddd7cb]'
+                    Стартовая Экипировка (Equipment)
+                  </h4>
+                  <ul className="space-y-2">
+                    {characterClass.startingEquipment.map((eq, i) => (
+                      <li
+                        key={i}
+                        className={`p-3.5 border font-body text-[12px] md:text-[14px] leading-relaxed text-bone-parchment ${
+                          isGoingDark ? 'bg-[#0D1322] border-[#1E293B]' : 'bg-ink-charcoal border-stone-slate'
+                        }`}
+                      >
+                        {eq}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            )}
+          </div>
+        )}
+
+        {/* TAB 3: ABILITIES */}
+        {activeTab === 'abilities' && (
+          <div className="space-y-5">
+            <div
+              className={`flex flex-wrap items-center gap-2 pb-3 border-b-2 ${
+                isGoingDark ? 'border-[#1E293B]' : 'border-stone-slate'
+              }`}
+            >
+              <SpireTabs<AbilityTier | 'all'>
+                aria-label="Фильтр уровня способностей"
+                value={activeTier}
+                onValueChange={setActiveTier}
+                size="sm"
+                options={(['all', 'core', 'low', 'medium', 'high'] as const).map(tier => ({
+                  value: tier,
+                  label: tierLabels[tier],
+                }))}
+              />
+            </div>
+
+            {filteredAbilities.length === 0 ? (
+              <p className="font-mono text-sm text-center py-8 text-ash-muted">
+                В этой категории способностей не найдено.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredAbilities.map(ab => (
+                  <SpireCard key={ab.id} className="p-4 md:p-5 flex flex-col justify-between space-y-2">
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h4
+                          className={`font-condensed text-xl font-bold uppercase tracking-wide leading-tight ${
+                            isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                           }`}
                         >
-                          {eq}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )
-              )}
-            </div>
-          )}
-
-          {/* TAB 3: ABILITIES (TIER-BASED ADVANCES) */}
-          {activeTab === 'abilities' && (
-            <div className="space-y-5">
-              <div
-                className={`flex flex-wrap items-center gap-2 pb-3 border-b ${
-                  isGoingDark ? 'border-black' : 'border-[#262a3a]'
-                }`}
-              >
-                {/* Tier Filter Tabs */}
-                <div
-                  className={`flex flex-wrap gap-1 p-1 border ${
-                    isGoingDark
-                      ? 'bg-[#03050b] border-2 border-black shadow-[3px_3px_0px_#000000]'
-                      : 'bg-[#0b0c10] rounded-xl border-[#262a3a]'
-                  }`}
-                >
-                  {(['all', 'core', 'low', 'medium', 'high'] as const).map(tier => (
-                    <button
-                      key={tier}
-                      onClick={() => setActiveTier(tier)}
-                      className={`px-3 py-1.5 text-xs transition-colors font-medium ${
-                        isGoingDark
-                          ? activeTier === tier
-                            ? 'font-mono font-bold bg-[#b91c1c] text-white border border-black'
-                            : 'font-mono text-[#94a3b8] hover:text-white hover:bg-[#0d1730]'
-                          : activeTier === tier
-                            ? 'rounded-lg bg-[#780016] text-white shadow'
-                            : 'rounded-lg text-[#959085] hover:text-[#e0dacf] hover:bg-[#1a1c26]'
-                      }`}
-                    >
-                      {tierLabels[tier]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Grid of abilities */}
-              {filteredAbilities.length === 0 ? (
-                <p className={`text-sm text-center py-8 ${isGoingDark ? 'text-[#94a3b8]' : 'text-[#78736a]'}`}>
-                  В этой категории способностей не найдено.
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {filteredAbilities.map(ab => (
-                    <div
-                      key={ab.id}
-                      className={`p-5 transition-colors flex flex-col justify-between space-y-2 ${
-                        isGoingDark
-                          ? 'bg-[#0b1326] border-2 border-black hover:border-[#38bdf8] shadow-[4px_4px_0px_#000000]'
-                          : 'rounded-2xl bg-[#161824] border border-[#262c3e] hover:border-[#5e4713]'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <h4
-                            className={`font-heading font-bold text-sm sm:text-base ${
-                              isGoingDark ? 'text-[#f0f6ff]' : 'text-[#e5b83b]'
+                          {ab.name}
+                        </h4>
+                        <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
+                          {ab.tag && <TagBadge tagName={ab.tag} />}
+                          <span
+                            className={`chamfer-tag px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider font-bold lining-nums ${
+                              ab.tier === 'high'
+                                ? 'bg-spire-gold text-ink-void'
+                                : ab.tier === 'medium' || ab.tier === 'core'
+                                  ? 'bg-hellboy-crimson text-pure-white'
+                                  : 'bg-ink-void text-bone-parchment border border-stone-slate'
                             }`}
                           >
-                            {ab.name}
-                          </h4>
-                          <div className="flex items-center gap-1.5 flex-shrink-0">
-                            {ab.tag && <TagBadge tagName={ab.tag} />}
-                            <span
-                              className={`text-[10px] px-2 py-0.5 font-mono uppercase font-bold ${
-                                isGoingDark
-                                  ? ab.tier === 'core'
-                                    ? 'bg-[#b91c1c] text-white border-2 border-black'
-                                    : ab.tier === 'low'
-                                    ? 'bg-[#0c4a6e] text-[#e0f2fe] border-2 border-black'
-                                    : ab.tier === 'medium'
-                                    ? 'bg-[#1e315c] text-[#7dd3fc] border-2 border-black'
-                                    : 'bg-[#4c1d95] text-[#ede9fe] border-2 border-black'
-                                  : ab.tier === 'core'
-                                    ? 'rounded bg-[#3b121e] text-[#f08ea4] border border-[#781829]'
-                                    : ab.tier === 'low'
-                                    ? 'rounded bg-[#1b2738] text-[#9fc2f5] border border-[#23456b]'
-                                    : ab.tier === 'medium'
-                                    ? 'rounded bg-[#2b2413] text-[#f0cb78] border border-[#6b5523]'
-                                    : 'rounded bg-[#30163b] text-[#d69ff5] border border-[#6b2582]'
-                              }`}
-                            >
-                              {ab.tier === 'core' ? 'Ключевое' :
-                               ab.tier === 'low' ? 'Малое' :
-                               ab.tier === 'medium' ? 'Среднее' :
-                               'Высокого уровня'}
-                            </span>
-                          </div>
+                            {ab.tier === 'core'
+                              ? 'Ключевое'
+                              : ab.tier === 'low'
+                                ? 'Малое'
+                                : ab.tier === 'medium'
+                                  ? 'Среднее'
+                                  : 'Высокого уровня'}
+                          </span>
                         </div>
-                        <p
-                          className={`text-xs sm:text-sm leading-relaxed ${
-                            isGoingDark ? 'text-[#cbd5e1]' : 'text-[#ddd7cb]'
-                          }`}
-                        >
-                          {ab.description}
-                        </p>
                       </div>
+                      <p className="font-body text-[12px] md:text-[14px] leading-relaxed text-bone-parchment">
+                        {ab.description}
+                      </p>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                  </SpireCard>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
         {/* Footer */}
         <div
-          className={`flex-shrink-0 p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex justify-end border-t ${
-            isGoingDark ? 'bg-[#050914] border-t-2 border-black' : 'bg-[#0d0e14] border-[#262a3a]'
+          className={`flex-shrink-0 p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex justify-end border-t-2 ${
+            isGoingDark ? 'bg-[#03060e] border-black' : 'bg-ink-void border-stone-slate'
           }`}
         >
-          <button
-            onClick={onClose}
-            className={`px-5 sm:px-6 py-2 text-xs font-semibold tracking-wider uppercase transition-colors ${
-              isGoingDark
-                ? 'font-mono bg-[#0b152c] hover:bg-[#b91c1c] text-white border-2 border-black shadow-[3px_3px_0px_#000000]'
-                : 'rounded-xl font-heading bg-[#252938] hover:bg-[#780016] text-[#e0dacf]'
-            }`}
-          >
-            Закрыть справочник класса
-          </button>
-        </div>
+        <SpireButton variant="crimson" size="md" onClick={onClose}>
+          Закрыть справочник класса
+        </SpireButton>
       </div>
-    </div>
+    </SpireModalShell>
   );
 };

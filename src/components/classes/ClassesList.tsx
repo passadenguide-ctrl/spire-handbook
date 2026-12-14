@@ -1,11 +1,11 @@
 import React from 'react';
-import { BookOpen } from 'lucide-react';
 import { CharacterClass } from '../../types/game';
 import { ClassCard } from './ClassCard';
 import { ClassModal } from './ClassModal';
 import classesData from '../../data/classes.json';
 import { useRouter } from '../../router/RouterContext';
 import { useTheme } from '../../theme/ThemeContext';
+import { SpireCard } from '@/components/ui';
 
 export const ClassesList: React.FC = () => {
   const { route, openClassModal, closeClassModal } = useRouter();
@@ -15,67 +15,55 @@ export const ClassesList: React.FC = () => {
   const selectedClass = route.classId ? classes.find(c => c.id === route.classId) || null : null;
 
   return (
-    <div className="space-y-6">
-      {/* Intro Header */}
-      <div
-        className={`spire-banner relative overflow-hidden p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-          isGoingDark
-            ? 'bg-gradient-to-r from-[#0d1730] via-[#091124] to-[#060b17] border-2 border-black shadow-[6px_6px_0px_#000000]'
-            : 'bg-gradient-to-r from-[#210911] via-[#141620] to-[#0d0e14] border border-[#4a2e12] rounded-2xl shadow-xl'
-        }`}
-      >
-        {isGoingDark && (
-          <div className="spire-ink-hatch absolute inset-y-0 right-0 w-1/3 pointer-events-none opacity-45" />
-        )}
-        <div className="relative z-10">
+    <div className="flex flex-col gap-6 md:gap-10">
+      {/* First Block Header (Frameless per spec) */}
+      <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-1 md:py-2">
+        <div className="space-y-2 md:space-y-3 max-w-3xl">
           {isGoingDark && (
-            <div className="flex flex-wrap items-center gap-2 mb-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="spire-archive-stamp">ДЕЛА КЛАССОВ</span>
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#7dd3fc]">
+              <span className="font-mono text-[10px] md:text-[11px] font-bold uppercase tracking-[0.18em] text-[#7DD3FC]">
                 ДОПУСК: АГЕНТ МИНИСТЕРСТВА
               </span>
             </div>
           )}
-          <h2
-            className={`text-2xl sm:text-3xl font-heading font-bold mb-2 flex items-center gap-3 ${
-              isGoingDark ? 'text-[#f0f6ff] tracking-wide' : 'text-[#e5b83b]'
+
+          <h1
+            className={`font-condensed text-[30px] md:text-[44px] leading-none font-bold uppercase tracking-wide ${
+              isGoingDark ? 'text-[#f0f6ff]' : 'text-spire-gold'
             }`}
           >
-            <BookOpen className={isGoingDark ? 'text-[#38bdf8]' : 'text-[#c59b27]'} size={28} />
             Классы Персонажей Шпиля
-          </h2>
-          <p
-            className={`text-sm sm:text-base max-w-3xl leading-relaxed ${
-              isGoingDark ? 'text-[#cbd5e1]' : 'text-[#ccc5b8]'
-            }`}
-          >
+          </h1>
+
+          <p className={`font-body text-[14px] md:text-[15px] leading-relaxed ${isGoingDark ? 'text-[#cbd5e1]' : 'text-bone-parchment'}`}>
             Каждый класс — это тайная роль дроу в восстании против аэльфирских угнетателей. Выберите класс, чтобы изучить его уникальные ключевые механики, стартовые характеристики и разветвлённое древо продвижений.
           </p>
         </div>
 
         <div
-          className={`relative z-10 flex-shrink-0 self-start sm:self-center px-3.5 py-1.5 text-xs font-mono tabular-nums ${
+          className={`shrink-0 self-start md:self-center px-3.5 py-2 font-mono text-[11px] md:text-[12px] font-bold uppercase tracking-wider lining-nums border-2 ${
             isGoingDark
-              ? 'bg-[#03050b] border-2 border-black shadow-[3px_3px_0px_#000000] text-[#7dd3fc] uppercase tracking-wider'
-              : 'rounded-xl bg-black/60 border border-[#3d2b0e] text-[#c59b27]'
+              ? 'bg-[#03050b] border-black shadow-[3px_3px_0px_#000000] text-[#7dd3fc]'
+              : 'chamfer-tag bg-ink-void border-stone-slate text-spire-gold'
           }`}
         >
-          Всего классов: <strong className="text-white text-sm">{classes.length}</strong>
+          Всего классов: <span className="text-pure-white">{classes.length}</span>
         </div>
-      </div>
+      </section>
 
-      {/* Grid of Classes */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {/* Grid of Classes (All 14 preserved from build data) */}
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6">
         {classes.map(characterClass => (
           <ClassCard
             key={characterClass.id}
             characterClass={characterClass}
-            onSelect={(cls) => openClassModal(cls.id)}
+            onSelect={cls => openClassModal(cls.id)}
           />
         ))}
       </div>
 
-      {/* Detailed Modal */}
+      {/* Detailed Dossier Modal */}
       {selectedClass && (
         <ClassModal
           characterClass={selectedClass}

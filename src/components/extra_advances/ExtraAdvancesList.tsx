@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Search, Award, Sparkles } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { ExtraAdvance } from '../../types/game';
 import { ExtraAdvanceCard } from './ExtraAdvanceCard';
 import { ExtraAdvanceModal } from './ExtraAdvanceModal';
 import extraData from '../../data/extra_advances.json';
 import { useRouter } from '../../router/RouterContext';
 import { useTheme } from '../../theme/ThemeContext';
+import { SpireCard, SpireInput } from '@/components/ui';
 
 export const ExtraAdvancesList: React.FC = () => {
   const { route, openAdvanceModal, closeAdvanceModal } = useRouter();
@@ -14,111 +15,98 @@ export const ExtraAdvancesList: React.FC = () => {
 
   const advances: ExtraAdvance[] = extraData as ExtraAdvance[];
 
-  const selectedAdvance = route.advanceId ? advances.find(a => a.id === route.advanceId) || null : null;
+  const selectedIndex = route.advanceId
+    ? advances.findIndex(a => a.id === route.advanceId)
+    : -1;
+  const selectedAdvance = selectedIndex >= 0 ? advances[selectedIndex] : null;
+
+  const handlePrevAdvance = () => {
+    if (selectedIndex < 0 || advances.length < 2) return;
+    const prevIdx = (selectedIndex - 1 + advances.length) % advances.length;
+    openAdvanceModal(advances[prevIdx].id);
+  };
+
+  const handleNextAdvance = () => {
+    if (selectedIndex < 0 || advances.length < 2) return;
+    const nextIdx = (selectedIndex + 1) % advances.length;
+    openAdvanceModal(advances[nextIdx].id);
+  };
 
   const filteredAdvances = advances.filter(a => {
     const query = searchQuery.toLowerCase();
-    return a.nameRu.toLowerCase().includes(query) ||
-           (a.nameEn && a.nameEn.toLowerCase().includes(query)) ||
-           a.requirement.toLowerCase().includes(query) ||
-           (a.description && a.description.toLowerCase().includes(query));
+    return (
+      a.nameRu.toLowerCase().includes(query) ||
+      (a.nameEn && a.nameEn.toLowerCase().includes(query)) ||
+      a.requirement.toLowerCase().includes(query) ||
+      (a.description && a.description.toLowerCase().includes(query))
+    );
   });
 
   return (
-    <div className="space-y-6">
-      {/* Intro Header */}
-      <div
-        className={`spire-banner relative overflow-hidden p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 ${
-          isGoingDark
-            ? 'bg-gradient-to-r from-[#0d1730] via-[#091124] to-[#060b17] border-2 border-black shadow-[6px_6px_0px_#000000]'
-            : 'bg-gradient-to-r from-[#210911] via-[#141620] to-[#0d0e14] border border-[#4a2e12] rounded-2xl shadow-xl'
-        }`}
-      >
-        {isGoingDark && (
-          <div className="spire-ink-hatch absolute inset-y-0 right-0 w-1/3 pointer-events-none opacity-45" />
-        )}
-        <div className="flex-1 relative z-10">
+    <div className="flex flex-col gap-6 md:gap-10">
+      {/* First Block Header (Frameless per spec) */}
+      <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 py-1 md:py-2">
+        <div className="flex-1 space-y-2 md:space-y-3">
           {isGoingDark && (
-            <div className="flex flex-wrap items-center gap-2 mb-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="spire-archive-stamp">СПЕЦПРОТОКОЛЫ</span>
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#7dd3fc]">
+              <span className="font-mono text-[10px] md:text-[11px] font-bold uppercase tracking-[0.18em] text-[#7DD3FC]">
                 ВНЕШТАТНЫЕ ОРГАНИЗАЦИИ
               </span>
             </div>
           )}
-          <div className="flex items-center gap-3 mb-2">
-            <Award className={isGoingDark ? 'text-[#38bdf8]' : 'text-[#c59b27]'} size={28} />
-            <h2
-              className={`text-2xl sm:text-3xl font-heading font-bold ${
-                isGoingDark ? 'text-[#f0f6ff] tracking-wide' : 'text-[#e5b83b]'
-              }`}
-            >
-              Дополнительные Продвижения (Extra Advances)
-            </h2>
-          </div>
-          <p
-            className={`text-sm sm:text-base max-w-3xl leading-relaxed ${
-              isGoingDark ? 'text-[#cbd5e1]' : 'text-[#ccc5b8]'
+
+          <h1
+            className={`font-condensed text-[24px] sm:text-[30px] md:text-[44px] leading-tight md:leading-none font-bold uppercase tracking-wide min-w-0 break-words ${
+              isGoingDark ? 'text-[#f0f6ff]' : 'text-spire-gold'
             }`}
           >
+            Дополнительные Продвижения
+          </h1>
+
+          <p className={`font-body text-[14px] md:text-[15px] max-w-3xl leading-relaxed ${isGoingDark ? 'text-[#cbd5e1]' : 'text-bone-parchment'}`}>
             В отличие от базовых классов, дополнительные продвижения представляют собой тайные культы, городские службы, пакты и военные формирования Шпиля (*Городская Стража, Министры, Призывники*). К ним может примкнуть{' '}
-            <strong className={isGoingDark ? 'text-[#7dd3fc]' : 'text-[#f0cb78]'}>
+            <strong className={isGoingDark ? 'text-[#7dd3fc]' : 'text-spire-gold'}>
               персонаж любого класса
             </strong>
             , выполнив сюжетное требование для вступления.
           </p>
 
-          {/* Search */}
-          <div className="mt-5 max-w-md relative">
-            <Search
-              size={16}
-              className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${
-                isGoingDark ? 'text-[#7dd3fc]' : 'text-[#878072]'
-              }`}
-            />
-            <input
-              type="text"
+          <div className="pt-2 max-w-md">
+            <SpireInput
+              size="md"
+              start={<Search size={16} />}
               placeholder="Поиск по названию, культу или требованию..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full pl-10 pr-4 py-2 text-sm focus:outline-none transition-colors ${
-                isGoingDark
-                  ? 'bg-[#03050b] border-2 border-black focus:border-[#38bdf8] text-[#e2e8f0] placeholder-[#64748b] shadow-[3px_3px_0px_#000000]'
-                  : 'bg-[#0c0d12] border border-[#2e3346] focus:border-[#c59b27] rounded-xl text-[#e0dacf] placeholder-[#736e65]'
-              }`}
+              onValueChange={setSearchQuery}
+              clearLabel="Очистить поиск"
             />
           </div>
         </div>
 
         <div
-          className={`relative z-10 flex-shrink-0 self-start sm:self-center px-4 py-2 text-xs font-mono tabular-nums ${
+          className={`shrink-0 self-start lg:self-center px-3.5 py-2 font-mono text-[11px] md:text-[12px] font-bold uppercase tracking-wider lining-nums border-2 ${
             isGoingDark
-              ? 'bg-[#03050b] border-2 border-black shadow-[3px_3px_0px_#000000] text-[#7dd3fc] uppercase tracking-wider'
-              : 'rounded-xl bg-black/60 border border-[#3d2b0e] text-[#c59b27]'
+              ? 'bg-[#03050b] border-black shadow-[3px_3px_0px_#000000] text-[#7dd3fc]'
+              : 'chamfer-tag bg-ink-void border-stone-slate text-spire-gold'
           }`}
         >
-          Всего продвижений: <strong className="text-white text-sm">{advances.length}</strong>
+          Всего орденов: <span className="text-pure-white">{advances.length}</span>
         </div>
-      </div>
+      </section>
 
-      {/* Grid matching ClassesList */}
+      {/* Orders Grid (All preserved from build data) */}
       {filteredAdvances.length === 0 ? (
-        <div
-          className={`text-center py-12 ${
-            isGoingDark
-              ? 'spire-card-shell bg-[#081022] border-2 border-black text-[#94a3b8] shadow-[4px_4px_0px_#000000]'
-              : 'bg-[#12141c] rounded-2xl border border-[#262a3b] text-[#878072]'
-          }`}
-        >
+        <SpireCard interactive={false} className="text-center py-12 font-mono text-sm text-ash-muted">
           По вашему запросу продвижений не найдено.
-        </div>
+        </SpireCard>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="flex flex-col gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6">
           {filteredAdvances.map(advance => (
             <ExtraAdvanceCard
               key={advance.id}
               advance={advance}
-              onSelect={(adv) => openAdvanceModal(adv.id)}
+              onSelect={adv => openAdvanceModal(adv.id)}
             />
           ))}
         </div>
@@ -129,6 +117,8 @@ export const ExtraAdvancesList: React.FC = () => {
         <ExtraAdvanceModal
           advance={selectedAdvance}
           onClose={closeAdvanceModal}
+          onPrev={advances.length > 1 ? handlePrevAdvance : undefined}
+          onNext={advances.length > 1 ? handleNextAdvance : undefined}
         />
       )}
     </div>

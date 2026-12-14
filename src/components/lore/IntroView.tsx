@@ -1,8 +1,7 @@
 import React from 'react';
 import { LoreArticleLayout } from './LoreArticleLayout';
 import introData from '../../data/lore/intro.json';
-import { MapPin } from 'lucide-react';
-import { useTheme } from '../../theme/ThemeContext';
+import { SpireButton } from '@/components/ui';
 
 interface IntroViewProps {
   onNavigateToMap: () => void;
@@ -11,7 +10,6 @@ interface IntroViewProps {
 export const IntroView: React.FC<IntroViewProps> = ({
   onNavigateToMap
 }) => {
-  const { isGoingDark } = useTheme();
   const sections = [
     {
       id: 'intro-chronicles',
@@ -27,17 +25,13 @@ export const IntroView: React.FC<IntroViewProps> = ({
 
   const quickNavActions = (
     <div className="flex flex-wrap items-center gap-2">
-      <button
+      <SpireButton
+        variant="crimson"
+        size="sm"
         onClick={onNavigateToMap}
-        className={`flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-heading font-semibold transition-colors ${
-          isGoingDark
-            ? 'bg-[#b91c1c] hover:bg-[#dc2626] border-2 border-black shadow-[3px_3px_0px_#000000]'
-            : 'rounded-lg bg-[#780016] hover:bg-[#99001c] shadow-md border border-[#c59b27]/30'
-        }`}
       >
-        <MapPin size={14} />
-        <span>Открыть Карту</span>
-      </button>
+        Открыть Карту
+      </SpireButton>
     </div>
   );
 

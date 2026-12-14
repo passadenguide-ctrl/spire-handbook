@@ -1,40 +1,72 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(html, html *, [data-theme="going-dark"], [data-theme="going-dark"] *));
+
+/* Mignola & Adrian Stone Visual System Tokens (Tailwind v4) */
+@theme {
+  --color-ink-void: #09090B;
+  --color-ink-charcoal: #16161A;
+  --color-stone-slate: #272A30;
+  --color-bone-parchment: #E6DFD3;
+  --color-ash-muted: #9E998E;
+  --color-hellboy-crimson: #C82829;
+  --color-spire-gold: #C99A3B;
+  --color-pure-white: #FFFFFF;
+
+  --font-display: "Cormorant Garamond", serif;
+  --font-condensed: "Oswald", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-heading: "Oswald", sans-serif;
+
+  /* Strict 0px geometry everywhere */
+  --radius-none: 0px;
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-full: 0px;
+}
+
 @layer base {
   :root {
-    --spire-crimson: #780016;
-    --spire-crimson-light: #9e0a24;
-    --spire-crimson-dark: #380009;
-    --spire-gold: #c59b27;
-    --spire-gold-light: #f0cb78;
-    --spire-gold-dark: #6e5210;
-    --spire-silver: #94a3b8;
-    --spire-bg: #050608;
-    --spire-header-bg: rgba(6, 8, 13, 0.95);
-    --spire-subbar-bg: rgba(7, 10, 16, 0.95);
-    --spire-card: #0e1017;
-    --spire-card-alt: #11131c;
-    --spire-card-hover: #161824;
-    --spire-inset: #08090d;
-    --spire-border: #2b2f40;
-    --spire-border-gold: #4e3a13;
-    --spire-border-strong: #5e4713;
-    --spire-accent: #780016;
-    --spire-accent-hover: #99001c;
-    --spire-secondary: #c59b27;
-    --spire-secondary-bright: #e5b83b;
-    --spire-secondary-text: #f0cb78;
-    --spire-text: #e5ded2;
-    --spire-text-soft: #ccc5b8;
-    --spire-text-muted: #959085;
-    --spire-danger-text: #f2aab8;
-    --spire-info-text: #9fcbf5;
-    --spire-shadow-card: 0 20px 25px -5px rgba(0, 0, 0, 0.65);
-    --spire-shadow-hover: 0 0 35px rgba(120, 0, 22, 0.45);
+    --spire-crimson: #C82829;
+    --spire-crimson-light: #DC3536;
+    --spire-crimson-dark: #7A1415;
+    --spire-gold: #C99A3B;
+    --spire-gold-light: #DFB55B;
+    --spire-gold-dark: #8C6820;
+    --spire-silver: #9E998E;
+    --spire-bg: #09090B;
+    --spire-header-bg: #09090B;
+    --spire-subbar-bg: #09090B;
+    --spire-card: #16161A;
+    --spire-card-alt: #121216;
+    --spire-card-hover: #1C1D22;
+    --spire-inset: #09090B;
+    --spire-border: #272A30;
+    --spire-border-gold: #C99A3B;
+    --spire-border-strong: #C99A3B;
+    --spire-accent: #C82829;
+    --spire-accent-hover: #DC3536;
+    --spire-secondary: #C99A3B;
+    --spire-secondary-bright: #C99A3B;
+    --spire-secondary-text: #C99A3B;
+    --spire-text: #E6DFD3;
+    --spire-text-soft: #E6DFD3;
+    --spire-text-muted: #9E998E;
+    /* WCAG 4.5:1 safe accent text on dark surfaces (#09090B / #16161A) */
+    --spire-danger-text: #F2B5B5;
+    --spire-info-text: #C99A3B;
+    --spire-shadow-card: 4px 4px 0px #09090B;
+    --spire-shadow-hover: 5px 5px 0px #C82829;
   }
 
   :root[data-theme="going-dark"] {
-    /* Spire Corebook Indigo + Mike Mignola (Hellboy) Comic Ink Palette */
+    /* Spire Corebook Indigo + Mike Mignola (Hellboy) Comic Ink Palette (Preserved from main) */
     --spire-crimson: #b91c1c;
     --spire-crimson-light: #dc2626;
     --spire-crimson-dark: #450a0a;
@@ -66,33 +98,28 @@
     --spire-shadow-hover: 7px 7px 0px #000000;
   }
 
+  html {
+    overflow-x: clip;
+    font-variant-numeric: lining-nums;
+  }
+
   body {
     background-color: var(--spire-bg);
     color: var(--spire-text);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: lining-nums;
     overflow-x: clip;
-    transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* GPU-Accelerated Fixed Background Layer (Zero paint lag on scroll) */
+  /* Flat Ink Backdrop (Zero blur or color gradients) */
   .spire-bg-layer {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: -1;
     background-color: var(--spire-bg);
-    background-image:
-      radial-gradient(circle at 50% 15%, rgba(120, 0, 22, 0.12) 0%, transparent 60%),
-      radial-gradient(circle at 50% 85%, rgba(197, 155, 39, 0.06) 0%, transparent 60%),
-      url('/assets/images/goddess-fresco.svg');
-    background-position: center top;
-    background-repeat: repeat-y;
-    background-size: 1400px auto;
-    transform: translateZ(0);
-    will-change: transform;
   }
 
-  /* Going Dark Background: Corebook Midnight Indigo + Halftone Ink */
   :root[data-theme="going-dark"] .spire-bg-layer {
     background-color: #03050b;
     background-image:
@@ -104,20 +131,26 @@
     background-size: auto, auto, 18px 18px;
   }
 
-  h1, h2, h3, .font-heading {
-    font-family: 'Cinzel', serif;
-    letter-spacing: 0.05em;
+  h1, h2, h3, h4, .font-heading, .font-condensed {
+    font-family: "Oswald", sans-serif;
+    font-variant-numeric: lining-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .font-display, .font-body, .font-mono {
+    font-variant-numeric: lining-nums;
   }
 
   .font-flavor {
-    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-variant-numeric: lining-nums;
     font-style: italic;
     font-size: 1.15em;
     line-height: 1.6;
   }
 }
 
-/* Signature Vertical Lumen Tube from Spire Corebook cover */
+/* Signature Vertical Lumen Beam in Going Dark (Preserved from main) */
 .spire-corebook-lumen {
   display: none;
 }
@@ -143,34 +176,104 @@
   }
 }
 
-/* Theme-Aware Surface Utilities */
+/* Hard Offset Comic Ink Shadows (0px blur) */
+.ink-shadow {
+  box-shadow: 3px 3px 0px #09090B;
+}
+
+.crimson-shadow {
+  box-shadow: 4px 4px 0px #C82829;
+}
+
+.gold-shadow {
+  box-shadow: 4px 4px 0px #C99A3B;
+}
+
+:root[data-theme="going-dark"] .ink-shadow {
+  box-shadow: 4px 4px 0px #000000;
+}
+
+:root[data-theme="going-dark"] .crimson-shadow {
+  box-shadow: 6px 6px 0px #000000;
+}
+
+/* Double Comic Frame & Book Binding */
+.double-frame {
+  outline: 1px solid #272A30;
+  outline-offset: -5px;
+}
+
+:root[data-theme="going-dark"] .double-frame {
+  outline: 1px solid #1e315c;
+  outline-offset: -5px;
+}
+
+/* 45 deg Chamfer Polygons */
+.chamfer-tag {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+
+.chamfer-btn {
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+@media (min-width: 768px) {
+  .ink-shadow {
+    box-shadow: 4px 4px 0px #09090B;
+  }
+
+  :root[data-theme="going-dark"] .ink-shadow {
+    box-shadow: 4px 4px 0px #000000;
+  }
+
+  .crimson-shadow {
+    box-shadow: 5px 5px 0px #C82829;
+  }
+
+  :root[data-theme="going-dark"] .crimson-shadow {
+    box-shadow: 6px 6px 0px #000000;
+  }
+
+  .double-frame {
+    outline-offset: -6px;
+  }
+
+  .chamfer-btn {
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+}
+
+/* Mignola & Adrian Stone Classic Surfaces + Preserved Going Dark Comic Ink Surfaces */
 @layer components {
   .spire-banner {
-    background: linear-gradient(to right, #210911, #141620, #0d0e14);
-    border: 1px solid #4a2e12;
-    border-radius: 1rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+    background-color: var(--spire-card);
+    border: 2px solid var(--spire-border);
+    border-radius: 0px;
+    outline: 1px solid var(--spire-border);
+    outline-offset: -6px;
+    box-shadow: 5px 5px 0px var(--spire-crimson);
   }
 
   :root[data-theme="going-dark"] .spire-banner {
     background: linear-gradient(135deg, #070d1b 0%, #0b1428 55%, #040711 100%);
     border: 2.5px solid #000000;
     border-radius: 0px;
+    outline: none;
     box-shadow: 6px 6px 0px #000000;
     clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
   }
 
   .spire-card-shell {
-    background: linear-gradient(to bottom, #11131c, #0d0f17, #08090d);
-    border: 1px solid #2b2f40;
-    border-radius: 1rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.65);
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+    background-color: var(--spire-card);
+    border: 2px solid var(--spire-border);
+    border-radius: 0px;
+    box-shadow: 4px 4px 0px var(--spire-bg);
+    transition: border-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
   }
 
   .spire-card-shell:hover {
-    border-color: #c59b27;
-    box-shadow: 0 0 35px rgba(120, 0, 22, 0.45);
+    border-color: var(--spire-border-gold);
+    box-shadow: 5px 5px 0px var(--spire-crimson);
   }
 
   :root[data-theme="going-dark"] .spire-card-shell {
@@ -188,8 +291,9 @@
 
   .spire-surface-box {
     background-color: var(--spire-card);
-    border: 1px solid var(--spire-border);
-    border-radius: 0.75rem;
+    border: 2px solid var(--spire-border);
+    border-radius: 0px;
+    box-shadow: 4px 4px 0px var(--spire-bg);
   }
 
   :root[data-theme="going-dark"] .spire-surface-box {
@@ -197,6 +301,16 @@
     border: 2px solid #000000;
     border-radius: 2px;
     box-shadow: 4px 4px 0px #000000;
+  }
+
+  .spire-ink-hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(9, 9, 11, 0.45),
+      rgba(9, 9, 11, 0.45) 2px,
+      transparent 2px,
+      transparent 6px
+    );
   }
 
   :root[data-theme="going-dark"] .spire-ink-hatch {
@@ -216,7 +330,7 @@
   :root[data-theme="going-dark"] .spire-archive-stamp {
     display: inline-block;
     padding: 2px 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.14em;
@@ -227,11 +341,12 @@
     transform: rotate(-1.5deg);
   }
 
-  /* Modal & Dialog Panel Theme Support */
   .spire-modal-shell {
-    background-color: #11131a;
-    border-color: #5e4713;
-    color: #e2dcd2;
+    background-color: var(--spire-card);
+    border: 2px solid var(--spire-border-gold);
+    border-radius: 0px;
+    color: var(--spire-text);
+    box-shadow: 5px 5px 0px var(--spire-crimson);
   }
 
   :root[data-theme="going-dark"] .spire-modal-shell {
@@ -241,15 +356,9 @@
     box-shadow: 0 0 0 2px #1e315c, 10px 10px 0px #000000;
   }
 
-  @media (min-width: 640px) {
-    :root[data-theme="going-dark"] .spire-modal-shell {
-      border-radius: 2px;
-    }
-  }
-
   .spire-modal-header {
-    background: linear-gradient(to right, #290710, #1a121e, #11131a);
-    border-bottom-color: #3d2b0e;
+    background-color: var(--spire-bg);
+    border-bottom: 2px solid var(--spire-border);
   }
 
   :root[data-theme="going-dark"] .spire-modal-header {
@@ -257,20 +366,19 @@
     border-bottom: 2px solid #000000;
   }
 
-  /* Indigo Blueprint Map Filter */
   :root[data-theme="going-dark"] .spire-map-artwork {
     filter: invert(0.92) hue-rotate(192deg) saturate(1.45) contrast(1.16) brightness(0.92);
   }
 
-  /* Dieselpunk & Cathedral Mosaic Utilities */
   .spire-panel {
-    background: linear-gradient(180deg, rgba(16, 19, 28, 0.92) 0%, rgba(9, 11, 17, 0.95) 100%);
-    border: 1px solid #282f42;
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(197, 155, 39, 0.15);
+    background-color: var(--spire-card);
+    border: 2px solid var(--spire-border);
+    border-radius: 0px;
+    box-shadow: 4px 4px 0px var(--spire-bg);
   }
 
   .spire-panel:hover {
-    border-color: #5e4713;
+    border-color: var(--spire-border-gold);
   }
 
   :root[data-theme="going-dark"] .spire-panel {
@@ -282,13 +390,47 @@
   :root[data-theme="going-dark"] .spire-panel:hover {
     border-color: #38bdf8;
   }
+
+  /* Unified Surface Classes */
+  .spire-stained-surface,
+  .spire-stained-surface-noblur {
+    position: relative;
+    background-color: var(--spire-card);
+    border: 2px solid var(--spire-border);
+    border-radius: 0px;
+    box-shadow: 4px 4px 0px var(--spire-bg);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .spire-stained-surface:hover,
+  .spire-stained-surface-noblur:hover {
+    border-color: var(--spire-border-gold);
+    box-shadow: 5px 5px 0px var(--spire-crimson);
+  }
+
+  :root[data-theme="going-dark"] .spire-stained-surface,
+  :root[data-theme="going-dark"] .spire-stained-surface-noblur {
+    background: #0a1224;
+    border: 2px solid #000000;
+    box-shadow: 5px 5px 0px #000000;
+  }
+
+  :root[data-theme="going-dark"] .spire-stained-surface:hover,
+  :root[data-theme="going-dark"] .spire-stained-surface-noblur:hover {
+    border-color: #38bdf8;
+    box-shadow: 7px 7px 0px #000000;
+  }
+
+  .spire-stained-lattice {
+    display: none;
+  }
 }
 
 .fresco-border {
-  border-image: linear-gradient(to bottom, #c59b27, #780016, #282f42) 1;
+  border-color: var(--spire-border-gold);
 }
 
-/* Custom scrollbars */
+/* Custom sharp scrollbars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -305,12 +447,12 @@
   background: var(--spire-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--spire-card-hover);
-  border-radius: 4px;
-  border: 1px solid var(--spire-border);
+  background: var(--spire-border);
+  border-radius: 0px;
+  border: 1px solid var(--spire-bg);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--spire-accent);
+  background: var(--spire-crimson);
 }
 
 @media (prefers-reduced-motion: reduce) {

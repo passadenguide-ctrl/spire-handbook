@@ -3,13 +3,14 @@ import { IntroView } from './IntroView';
 import { RacesView } from './RacesView';
 import { DomainsDistrictsView } from './DomainsDistrictsView';
 import { GodsView } from './GodsView';
-import { BookOpen, Users, Compass, Sparkles, Moon, Sun, Eye, Skull, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from '../../router/RouterContext';
 import { LoreCategory } from '../../router/router';
 import { useTheme } from '../../theme/ThemeContext';
 import racesData from '../../data/lore/races.json';
 import godsDataRaw from '../../data/lore/gods.json';
 import { RaceInfo, ReligionsData } from '../../types/lore';
+import { SpireTabs } from '@/components/ui';
 
 export type LoreTab = LoreCategory;
 
@@ -19,16 +20,13 @@ interface LoreCompendiumProps {
   initialTab?: LoreTab;
 }
 
-// Top fixed stack height: Navbar (64px)
-const UPPER_CHROME_HEIGHT = 64;
-
 interface LoreSliderRowProps {
   children: React.ReactNode;
   isGoingDark: boolean;
   compact?: boolean;
 }
 
-/** Horizontal slider bar with left/right scroll buttons when lore tabs overflow */
+/** Horizontal slider bar with angular comic-ink scroll buttons when lore tabs overflow */
 const LoreSliderRow: React.FC<LoreSliderRowProps> = ({ children, isGoingDark, compact = false }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
@@ -66,28 +64,24 @@ const LoreSliderRow: React.FC<LoreSliderRowProps> = ({ children, isGoingDark, co
 
   const showControls = canLeft || canRight;
   const btnCls = (enabled: boolean) =>
-    `shrink-0 flex items-center justify-center transition-all ${
+    `shrink-0 flex items-center justify-center rounded-none transition-colors border ${
       compact ? 'w-7 h-7' : 'w-8 h-8'
     } ${
       isGoingDark
         ? enabled
-          ? 'bg-[#0b1733] text-[#7dd3fc] border border-[#1e315c] hover:border-[#38bdf8] hover:text-white'
-          : 'bg-[#040812] text-[#334155] border border-[#0f172a] cursor-default'
+          ? 'bg-[#03050b] text-[#7dd3fc] border-black hover:border-[#38bdf8] hover:bg-[#111d38]'
+          : 'bg-[#03050b] text-[#334155] border-black/50 cursor-default'
         : enabled
-          ? 'rounded-lg bg-[#141724] text-[#e5b83b] border border-[#3e2d14] hover:bg-[#1f2437]'
-          : 'rounded-lg bg-[#090b11] text-[#423c31] border border-transparent cursor-default'
+          ? 'bg-ink-void text-spire-gold border-stone-slate hover:border-spire-gold hover:bg-hellboy-crimson hover:text-pure-white'
+          : 'bg-ink-void text-stone-slate border-stone-slate/50 cursor-default'
     }`;
 
   return (
     <div
-      className={`flex items-center gap-1.5 p-1.5 backdrop-blur-md ${
+      className={`flex items-center gap-1.5 p-1 border-2 rounded-none ${
         isGoingDark
-          ? compact
-            ? 'bg-[#050a18]/95 border-2 border-black shadow-[3px_3px_0px_#000000]'
-            : 'bg-[#081022]/95 border-2 border-black shadow-[4px_4px_0px_#000000]'
-          : compact
-            ? 'rounded-xl bg-[#0d0f17]/95 border border-[#2b2518] shadow-sm'
-            : 'rounded-2xl bg-[#090b11]/95 border border-[#3e2d14] shadow-md'
+          ? 'bg-[#03060e] border-black shadow-[3px_3px_0_#000000]'
+          : 'bg-ink-charcoal border-stone-slate ink-shadow'
       }`}
     >
       {showControls && (
@@ -104,7 +98,7 @@ const LoreSliderRow: React.FC<LoreSliderRowProps> = ({ children, isGoingDark, co
       <div
         ref={scrollerRef}
         onScroll={updateScrollState}
-        className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth flex-1 min-w-0"
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth flex-1 min-w-0"
       >
         {children}
       </div>
@@ -126,74 +120,91 @@ const LoreSliderRow: React.FC<LoreSliderRowProps> = ({ children, isGoingDark, co
 export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
   onNavigateToMap,
   initialDistrictId,
+  initialTab = 'intro',
 }) => {
   const { route, navigate } = useRouter();
   const { isGoingDark } = useTheme();
-  const currentTab: LoreTab = route.loreTab || 'intro';
-
-  const stickyNavRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [stickyNavHeight, setStickyNavHeight] = useState<number>(68);
+  const stickyNavRef = useRef<HTMLDivElement>(null);
+  const [stickyNavHeight, setStickyNavHeight] = useState(112);
+  const [headerHeight, setHeaderHeight] = useState(82);
 
-  const races = racesData as RaceInfo[];
-  const selectedRaceId = route.raceId || 'drow';
+  const currentTab: LoreTab = route.loreTab || initialTab;
 
+  const tabs: Array<{ id: LoreTab; label: string }> = [
+    { id: 'intro', label: 'Введение в Шпиль' },
+    { id: 'races', label: 'Народы Шпиля' },
+    { id: 'domains', label: 'Районы и Домены' },
+    { id: 'gods', label: 'Религии и Пантеон' },
+  ];
+
+  const races: RaceInfo[] = racesData as RaceInfo[];
   const godsData = godsDataRaw as ReligionsData;
   const godSubsections = godsData.subsections;
+
+  const selectedRaceId = route.raceId || 'drow';
   const selectedGodSubId = route.godSubsectionId || 'damnu';
   const currentGodSub = godSubsections.find(s => s.id === selectedGodSubId) || godSubsections[0];
   const godFaces = currentGodSub.faces || [];
   const selectedGodFaceId =
     (route.godFaceId && godFaces.some(f => f.id === route.godFaceId) ? route.godFaceId : undefined) ||
     godFaces[0]?.id ||
-    'limye';
+    '';
 
+  // Measure both global header and sticky lore nav stack cleanly
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 12);
+    const headerEl = document.querySelector('header');
+    const measureHeader = () => {
+      if (headerEl) {
+        setHeaderHeight(Math.round(headerEl.getBoundingClientRect().height));
+      }
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    measureHeader();
 
-  useEffect(() => {
-    const el = stickyNavRef.current;
-    if (!el) return;
-
-    const updateHeight = () => {
-      setStickyNavHeight(el.offsetHeight);
-    };
-
-    updateHeight();
+    const navEl = stickyNavRef.current;
+    const observers: ResizeObserver[] = [];
 
     if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(updateHeight);
-      observer.observe(el);
-      return () => observer.disconnect();
+      if (headerEl) {
+        const roH = new ResizeObserver(measureHeader);
+        roH.observe(headerEl);
+        observers.push(roH);
+      }
+      if (navEl) {
+        const roN = new ResizeObserver(entries => {
+          for (const entry of entries) {
+            setStickyNavHeight(Math.round(entry.contentRect.height) + 18);
+          }
+        });
+        roN.observe(navEl);
+        observers.push(roN);
+      }
     }
 
-    window.addEventListener('resize', updateHeight);
-    return () => window.removeEventListener('resize', updateHeight);
+    const onScroll = () => {
+      const next = window.scrollY > 12;
+      setIsScrolled(prev => (prev === next ? prev : next));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measureHeader);
+    return () => {
+      observers.forEach(o => o.disconnect());
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', measureHeader);
+    };
   }, [currentTab, selectedGodSubId]);
 
   const scrollToTopIfNeeded = () => {
-    if (window.scrollY > 40) {
+    if (window.scrollY > 220) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
-
-  const tabs: Array<{ id: LoreTab; label: string; icon: React.ReactNode }> = [
-    { id: 'intro', label: 'Введение в Шпиль', icon: <BookOpen size={16} /> },
-    { id: 'races', label: 'Народы Шпиля', icon: <Users size={16} /> },
-    { id: 'domains', label: 'Районы и Домены', icon: <Compass size={16} /> },
-    { id: 'gods', label: 'Религии и Пантеон', icon: <Sparkles size={16} /> },
-  ];
 
   const handleTabChange = (tabId: LoreTab) => {
     navigate({
       tab: 'lore',
       loreTab: tabId,
+      districtId: initialDistrictId,
     });
     scrollToTopIfNeeded();
   };
@@ -209,12 +220,11 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
 
   const handleSelectGodSub = (subId: string) => {
     const targetSub = godSubsections.find(s => s.id === subId);
-    const firstFaceId = targetSub?.faces && targetSub.faces.length > 0 ? targetSub.faces[0].id : undefined;
     navigate({
       tab: 'lore',
       loreTab: 'gods',
       godSubsectionId: subId,
-      godFaceId: firstFaceId,
+      godFaceId: targetSub?.faces?.[0]?.id,
     });
     scrollToTopIfNeeded();
   };
@@ -229,232 +239,111 @@ export const LoreCompendium: React.FC<LoreCompendiumProps> = ({
     scrollToTopIfNeeded();
   };
 
-  const getGodSubIcon = (id: string, isSelected: boolean) => {
-    const color = isSelected
-      ? isGoingDark
-        ? 'text-[#7dd3fc]'
-        : 'text-[#e5b83b]'
-      : isGoingDark
-        ? 'text-[#64748b]'
-        : 'text-[#6e685c]';
-    switch (id) {
-      case 'damnu':
-        return <Moon size={16} className={color} />;
-      case 'charnel':
-        return <Skull size={16} className={color} />;
-      case 'solar-pantheon':
-        return <Sun size={16} className={color} />;
-      case 'forbidden-cults':
-        return <Eye size={16} className={color} />;
-      default:
-        return <Sparkles size={16} className={color} />;
-    }
-  };
-
-  const stickyBottomPx = UPPER_CHROME_HEIGHT + stickyNavHeight;
+  const stickyBottomPx = headerHeight + stickyNavHeight;
 
   return (
     <div
-      className="space-y-4 w-full"
+      className="flex flex-col gap-6 w-full"
       style={{ '--lore-sticky-bottom': `${stickyBottomPx}px` } as React.CSSProperties}
     >
-      {/* Unified Sticky Top Navigation Stack for Lore & Sub-Categories */}
+      {/* Unified Sticky Sub-Navigation Stack (pinned directly under global header) */}
       <div
         ref={stickyNavRef}
-        className={`sticky top-16 z-20 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 pt-2.5 pb-3 space-y-2.5 transition-all duration-200 ${
+        style={{ top: `${headerHeight}px` }}
+        className={`sticky z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-3 pb-3 space-y-2 transition-colors ${
           isScrolled
             ? isGoingDark
-              ? 'bg-[#03050b]/95 backdrop-blur-md border-b-2 border-black shadow-[0_8px_0px_rgba(0,0,0,0.85)]'
-              : 'bg-[#06080d]/95 backdrop-blur-md border-b border-[#302310]/90 shadow-[0_12px_32px_rgba(0,0,0,0.9)]'
-            : 'bg-transparent border-b border-transparent'
+              ? 'bg-[#04070f]/96 backdrop-blur-md border-b-2 border-black shadow-[0_4px_0_#000000]'
+              : 'bg-ink-void border-b-2 border-stone-slate ink-shadow'
+            : 'bg-transparent border-b-2 border-transparent'
         }`}
       >
         {/* Row 1: Category Tabs Bar */}
         <LoreSliderRow isGoingDark={isGoingDark}>
-            {tabs.map(tab => {
-              const isSelected = currentTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => handleTabChange(tab.id)}
-                  className={`shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-heading font-semibold transition-all ${
-                    isGoingDark
-                      ? isSelected
-                        ? 'bg-[#b91c1c] text-white border-2 border-black shadow-[2px_2px_0px_#000000]'
-                        : 'text-[#94a3b8] hover:text-white hover:bg-[#111d38] border border-transparent'
-                      : isSelected
-                        ? 'rounded-xl bg-[#780016] text-white shadow-md border border-[#c59b27]/40'
-                        : 'rounded-xl text-[#9c9587] hover:text-[#e0dacf] hover:bg-[#141724] border border-transparent'
-                  }`}
-                >
-                  <span
-                    className={
-                      isSelected
-                        ? isGoingDark
-                          ? 'text-[#7dd3fc]'
-                          : 'text-[#f0ca5b]'
-                        : isGoingDark
-                          ? 'text-[#64748b]'
-                          : 'text-[#6e685c]'
-                    }
-                  >
-                    {tab.icon}
-                  </span>
-                  <span className="whitespace-nowrap">{tab.label}</span>
-                </button>
-              );
-            })}
+          <SpireTabs<LoreTab>
+            aria-label="Разделы хроник"
+            value={currentTab}
+            onValueChange={handleTabChange}
+            size="md"
+            wrapperClassName="overflow-visible py-0"
+            className="!border-0 !shadow-none !bg-transparent !p-0"
+            options={tabs.map(tab => ({
+              value: tab.id,
+              label: tab.label,
+            }))}
+          />
         </LoreSliderRow>
 
-        {/* Row 2 (Races): Race Selector Pill Tabs */}
+        {/* Row 2 (Races) */}
         {currentTab === 'races' && (
           <LoreSliderRow isGoingDark={isGoingDark}>
-            {races.map(race => {
-              const isSelected = race.id === selectedRaceId;
-              return (
-                <button
-                  key={race.id}
-                  onClick={() => handleSelectRace(race.id)}
-                  className={`shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-heading font-semibold transition-all ${
-                    isGoingDark
-                      ? isSelected
-                        ? 'bg-[#b91c1c] text-white border-2 border-black shadow-[2px_2px_0px_#000000]'
-                        : 'text-[#94a3b8] hover:text-white hover:bg-[#111d38] border border-transparent'
-                      : isSelected
-                        ? 'rounded-xl bg-[#780016] text-[#ffffff] shadow-md border border-[#c59b27]/40'
-                        : 'rounded-xl text-[#9c9587] hover:text-[#e0dacf] hover:bg-[#141724] border border-transparent'
-                  }`}
-                >
-                  <Users
-                    size={15}
-                    className={
-                      isSelected
-                        ? isGoingDark
-                          ? 'text-[#7dd3fc]'
-                          : 'text-[#e5b83b]'
-                        : isGoingDark
-                          ? 'text-[#64748b]'
-                          : 'text-[#6e685c]'
-                    }
-                  />
-                  <span className="whitespace-nowrap">{race.nameRu}</span>
-                </button>
-              );
-            })}
+            <SpireTabs<string>
+              aria-label="Народы Шпиля"
+              value={selectedRaceId}
+              onValueChange={handleSelectRace}
+              size="md"
+              wrapperClassName="overflow-visible py-0"
+              className="!border-0 !shadow-none !bg-transparent !p-0"
+              options={races.map(race => ({
+                value: race.id,
+                label: race.nameRu,
+              }))}
+            />
           </LoreSliderRow>
         )}
 
-        {/* Row 2 & 3 (Gods): Religion Subsection & Three Faces Navigation */}
+        {/* Row 2 & 3 (Gods) */}
         {currentTab === 'gods' && (
           <>
             <LoreSliderRow isGoingDark={isGoingDark}>
-              {godSubsections.map(sub => {
-                const isSelected = sub.id === selectedGodSubId;
-                return (
-                  <button
-                    key={sub.id}
-                    onClick={() => handleSelectGodSub(sub.id)}
-                    className={`shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-heading font-semibold transition-all ${
-                      isGoingDark
-                        ? isSelected
-                          ? 'bg-[#b91c1c] text-white border-2 border-black shadow-[2px_2px_0px_#000000]'
-                          : 'text-[#94a3b8] hover:text-white hover:bg-[#111d38] border border-transparent'
-                        : isSelected
-                          ? 'rounded-xl bg-[#780016] text-[#ffffff] shadow-md border border-[#c59b27]/40'
-                          : 'rounded-xl text-[#9c9587] hover:text-[#e0dacf] hover:bg-[#141724] border border-transparent'
-                    }`}
-                  >
-                    {getGodSubIcon(sub.id, isSelected)}
-                    <span className="whitespace-nowrap">{sub.title}</span>
-                  </button>
-                );
-              })}
+              <SpireTabs<string>
+                aria-label="Пантеоны и культы"
+                value={selectedGodSubId}
+                onValueChange={handleSelectGodSub}
+                size="md"
+                wrapperClassName="overflow-visible py-0"
+                className="!border-0 !shadow-none !bg-transparent !p-0"
+                options={godSubsections.map(sub => ({
+                  value: sub.id,
+                  label: sub.title,
+                }))}
+              />
             </LoreSliderRow>
 
             {godFaces.length > 0 && (
               <LoreSliderRow isGoingDark={isGoingDark} compact>
-                {godFaces.map(face => {
-                  const isSelected = face.id === selectedGodFaceId;
-                  const isPlaceholder = face.isPlaceholder;
-
-                  return (
-                    <button
-                      key={face.id}
-                      onClick={() => handleSelectGodFace(face.id)}
-                      className={`shrink-0 flex items-center gap-2 px-3 py-1.5 text-xs font-heading font-medium transition-all ${
-                        isGoingDark
-                          ? isSelected
-                            ? 'bg-[#0b1c3d] text-[#7dd3fc] border-2 border-[#38bdf8] shadow-[2px_2px_0px_#000000] font-semibold'
-                            : 'text-[#94a3b8] hover:text-white hover:bg-[#111d38] border border-transparent'
-                          : isSelected
-                            ? 'rounded-lg bg-[#231418] text-[#f5d061] border border-[#780016] shadow-sm font-semibold'
-                            : 'rounded-lg text-[#8c8577] hover:text-[#d4cebf] hover:bg-[#141724] border border-transparent'
-                      }`}
-                    >
-                      {currentGodSub.id === 'solar-pantheon' ? (
-                        <Sun
-                          size={13}
-                          className={
-                            isSelected
-                              ? isGoingDark
-                                ? 'text-[#38bdf8]'
-                                : 'text-[#f5d061]'
-                              : isGoingDark
-                                ? 'text-[#64748b]'
-                                : 'text-[#5e584c]'
-                          }
-                        />
-                      ) : (
-                        <Moon
-                          size={13}
-                          className={
-                            isSelected
-                              ? isGoingDark
-                                ? 'text-[#38bdf8]'
-                                : 'text-[#f5d061]'
-                              : isGoingDark
-                                ? 'text-[#64748b]'
-                                : 'text-[#5e584c]'
-                          }
-                        />
-                      )}
-                      <span className="whitespace-nowrap">{face.nameRu}</span>
-                      {isPlaceholder && (
-                        <span
-                          className={`text-[10px] px-1.5 py-0.2 ${
-                            isGoingDark
-                              ? 'bg-[#03050b] text-[#7dd3fc] border border-black font-mono'
-                              : 'rounded bg-[#1f1b14] text-[#a89260] border border-[#3d321c]'
-                          }`}
-                        >
-                          Скоро
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+                <SpireTabs<string>
+                  aria-label="Божества и лики"
+                  value={selectedGodFaceId}
+                  onValueChange={handleSelectGodFace}
+                  size="sm"
+                  wrapperClassName="overflow-visible py-0"
+                  className="!border-0 !shadow-none !bg-transparent !p-0"
+                  options={godFaces.map(face => ({
+                    value: face.id,
+                    label: face.isPlaceholder ? `${face.nameRu} (Скоро)` : face.nameRu,
+                  }))}
+                />
               </LoreSliderRow>
             )}
           </>
         )}
       </div>
 
-      {/* Main Tab Content */}
-      <main className="min-h-[60vh]">
+      {/* Main Article Content */}
+      <section className="min-h-[60vh]">
         {currentTab === 'intro' && (
-          <IntroView
-            onNavigateToMap={() => onNavigateToMap()}
-          />
+          <IntroView onNavigateToMap={() => onNavigateToMap()} />
         )}
         {currentTab === 'races' && <RacesView />}
         {currentTab === 'domains' && (
           <DomainsDistrictsView
-            onNavigateToMap={(distId) => onNavigateToMap(distId)}
+            onNavigateToMap={distId => onNavigateToMap(distId)}
             initialDistrictId={initialDistrictId}
           />
         )}
         {currentTab === 'gods' && <GodsView />}
-      </main>
+      </section>
     </div>
   );
 };

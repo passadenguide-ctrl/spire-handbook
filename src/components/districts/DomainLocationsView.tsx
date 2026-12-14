@@ -1,6 +1,7 @@
 import React from 'react';
 import { FolderSync, FileText, Sparkles, MapPin, ArrowLeft, Shield, Clock } from 'lucide-react';
 import { useTheme } from '../../theme/ThemeContext';
+import { SpireButton, SpireCard } from '@/components/ui';
 
 interface DomainLocationsViewProps {
   onBackToMap?: () => void;
@@ -17,25 +18,21 @@ export const DomainLocationsView: React.FC<DomainLocationsViewProps> = ({
     <div className={`space-y-6 ${isGoingDark ? 'text-[#e2e8f0]' : 'text-[#e0dacf]'}`}>
       {/* Return Button */}
       {onBackToMap && (
-        <button
+        <SpireButton
+          variant="clear"
+          size="sm"
+          icon={<ArrowLeft size={16} />}
           onClick={onBackToMap}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-heading font-semibold transition-all ${
-            isGoingDark
-              ? 'bg-[#0b152c] hover:bg-[#b91c1c] text-[#7dd3fc] hover:text-white border-2 border-black shadow-[3px_3px_0px_#000000]'
-              : 'rounded-xl bg-[#141724] hover:bg-[#780016] text-[#c59b27] hover:text-white border border-[#3d311c]'
-          }`}
         >
-          <ArrowLeft size={16} />
-          <span>Вернуться к Интерактивной Карте</span>
-        </button>
+          Вернуться к Интерактивной Карте
+        </SpireButton>
       )}
 
       {/* Main Atmospheric Placeholder Banner */}
-      <div
-        className={`p-8 sm:p-12 relative overflow-hidden ${
-          isGoingDark
-            ? 'spire-card-shell spire-ink-hatch bg-gradient-to-br from-[#0d1730] via-[#081022] to-[#040812] border-2 border-black shadow-[6px_6px_0px_#000000]'
-            : 'bg-gradient-to-br from-[#1c1209] via-[#10131d] to-[#07090f] border-2 border-[#543f16] rounded-3xl shadow-2xl'
+      <SpireCard
+        interactive={false}
+        className={`p-8 sm:p-12 ${
+          isGoingDark ? 'border-2 border-black shadow-[6px_6px_0px_#000000]' : 'rounded-3xl border-[#543f16]'
         }`}
       >
         {/* Background glow decoration (Classic only) */}
@@ -104,13 +101,7 @@ export const DomainLocationsView: React.FC<DomainLocationsViewProps> = ({
 
           {/* Planned Features Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
-            <div
-              className={`p-4 space-y-2 ${
-                isGoingDark
-                  ? 'bg-[#040812] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                  : 'rounded-2xl bg-[#0d0f17]/90 border border-[#2b3042]'
-              }`}
-            >
+            <SpireCard className="p-4 space-y-2">
               <div
                 className={`w-8 h-8 flex items-center justify-center ${
                   isGoingDark
@@ -126,15 +117,9 @@ export const DomainLocationsView: React.FC<DomainLocationsViewProps> = ({
               <p className={`text-xs leading-relaxed ${isGoingDark ? 'text-[#94a3b8]' : 'text-[#959085]'}`}>
                 Достаточно положить новый документ в облако и запустить выгрузку.
               </p>
-            </div>
+            </SpireCard>
 
-            <div
-              className={`p-4 space-y-2 ${
-                isGoingDark
-                  ? 'bg-[#040812] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                  : 'rounded-2xl bg-[#0d0f17]/90 border border-[#2b3042]'
-              }`}
-            >
+            <SpireCard className="p-4 space-y-2">
               <div
                 className={`w-8 h-8 flex items-center justify-center ${
                   isGoingDark
@@ -150,15 +135,9 @@ export const DomainLocationsView: React.FC<DomainLocationsViewProps> = ({
               <p className={`text-xs leading-relaxed ${isGoingDark ? 'text-[#94a3b8]' : 'text-[#959085]'}`}>
                 Автоматическое чтение форматирования, таблиц, цитат и заметок для Ведущего.
               </p>
-            </div>
+            </SpireCard>
 
-            <div
-              className={`p-4 space-y-2 ${
-                isGoingDark
-                  ? 'bg-[#040812] border-2 border-black shadow-[4px_4px_0px_#000000]'
-                  : 'rounded-2xl bg-[#0d0f17]/90 border border-[#2b3042]'
-              }`}
-            >
+            <SpireCard className="p-4 space-y-2">
               <div
                 className={`w-8 h-8 flex items-center justify-center ${
                   isGoingDark
@@ -174,25 +153,23 @@ export const DomainLocationsView: React.FC<DomainLocationsViewProps> = ({
               <p className={`text-xs leading-relaxed ${isGoingDark ? 'text-[#94a3b8]' : 'text-[#959085]'}`}>
                 Академия, Криминал, Коммерция, Высший свет, Низы, Оккультизм, Порядок, Религия, Технологии.
               </p>
-            </div>
+            </SpireCard>
           </div>
 
           {onBackToMap && (
             <div className="pt-4">
-              <button
+              <SpireButton
+                variant="crimson"
+                size="md"
                 onClick={onBackToMap}
-                className={`px-6 py-3 font-heading font-bold text-sm transition-all ${
-                  isGoingDark
-                    ? 'bg-[#b91c1c] hover:bg-[#dc2626] text-white border-2 border-black shadow-[4px_4px_0px_#000000]'
-                    : 'rounded-xl bg-[#780016] hover:bg-[#96001c] text-[#f0cb78] hover:text-white border border-[#c59b27] shadow-xl'
-                }`}
+                className="font-bold text-sm"
               >
                 Вернуться к изучению районов на карте
-              </button>
+              </SpireButton>
             </div>
           )}
         </div>
-      </div>
+      </SpireCard>
     </div>
   );
 };

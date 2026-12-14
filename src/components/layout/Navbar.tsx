@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Shield, Crosshair, Dices, Menu, X, Award, BookOpen, MapPin, MoonStar } from 'lucide-react';
+import React from 'react';
 import { useTheme } from '../../theme/ThemeContext';
+import { GoingDarkButton } from '@/components/ui';
 
 export type NavTab = 'classes' | 'extra' | 'lore' | 'map' | 'equipment' | 'rules';
 
@@ -9,174 +9,138 @@ interface NavbarProps {
   onTabChange: (tab: NavTab) => void;
 }
 
+const NAV_ITEMS: Array<{
+  id: NavTab;
+  label: string;
+}> = [
+  { id: 'classes', label: 'Классы' },
+  { id: 'extra', label: 'Доп. Продвижения' },
+  { id: 'lore', label: 'Хроники' },
+  { id: 'map', label: 'Карта' },
+  { id: 'equipment', label: 'Снаряжение и Теги' },
+  { id: 'rules', label: 'Механики и Последствия' },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({ currentTab, onTabChange }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { isGoingDark, toggleTheme } = useTheme();
-
-  const navItems: Array<{ id: NavTab; label: string; icon: React.ReactNode }> = [
-    { id: 'classes', label: 'Классы', icon: <Shield size={16} /> },
-    { id: 'extra', label: 'Доп. Продвижения', icon: <Award size={16} /> },
-    { id: 'lore', label: 'Хроники', icon: <BookOpen size={16} /> },
-    { id: 'map', label: 'Карта', icon: <MapPin size={16} /> },
-    { id: 'equipment', label: 'Снаряжение и Теги', icon: <Crosshair size={16} /> },
-    { id: 'rules', label: 'Механики и Последствия', icon: <Dices size={16} /> },
-  ];
-
-  const handleTabClick = (tab: NavTab) => {
-    onTabChange(tab);
-    setMobileMenuOpen(false);
-  };
+  const { isGoingDark } = useTheme();
 
   return (
     <header
-      className={`sticky top-0 z-40 h-16 box-border backdrop-blur-md transition-colors duration-200 ${
+      className={`sticky top-0 z-30 border-b-2 transition-colors duration-100 ${
         isGoingDark
-          ? 'bg-[#04070f]/97 border-b-2 border-black shadow-[0_4px_0_#000000]'
-          : 'bg-[#06080d]/95 border-b border-[#3d2b0e] shadow-[0_4px_25px_rgba(0,0,0,0.85)]'
+          ? 'bg-[#04070f]/97 backdrop-blur-md border-black shadow-[0_4px_0_#000000]'
+          : 'bg-ink-void border-stone-slate'
       }`}
     >
-      <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-full gap-2 sm:gap-4">
-          {/* Brand Logo */}
+      {/* Top Bar: Brand + Desktop 6-Tab Nav + Going Dark Button */}
+      <div className="max-w-[1440px] mx-auto px-4 py-3 xl:px-6 xl:py-3.5 flex items-center justify-between gap-3 xl:gap-6">
+        {/* Brand Emblem */}
+        <a
+          href="#/classes"
+          onClick={e => {
+            e.preventDefault();
+            onTabChange('classes');
+          }}
+          className="flex items-center gap-2.5 xl:gap-3 shrink-0 group cursor-pointer"
+        >
           <div
-            onClick={() => handleTabClick('classes')}
-            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group shrink-0"
-          >
-            <div
-              className={`w-9 h-9 flex items-center justify-center transition-transform group-hover:scale-105 ${
-                isGoingDark
-                  ? 'rounded-xs border-2 border-black shadow-[3px_3px_0_#000000] bg-[linear-gradient(90deg,#000000_46%,#f8fafc_46%,#f8fafc_54%,#0a1224_54%)]'
-                  : 'rounded-lg bg-gradient-to-br from-[#780016] to-[#36000a] border border-[#c59b27] shadow-md'
-              }`}
-            >
-              <span
-                className={`font-heading font-black text-sm ${
-                  isGoingDark ? 'text-[#38bdf8] drop-shadow-[0_0_4px_#000]' : 'text-[#e5b83b]'
-                }`}
-              >
-                S
-              </span>
-            </div>
-            <div>
-              <h1
-                className={`font-heading font-bold text-base sm:text-lg tracking-wider leading-none ${
-                  isGoingDark ? 'text-[#f8fafc]' : 'text-[#e5b83b]'
-                }`}
-              >
-                ШПИЛЬ
-              </h1>
-              <span
-                className={`text-[9px] sm:text-[10px] tracking-widest uppercase font-heading whitespace-nowrap block ${
-                  isGoingDark ? 'text-[#7dd3fc]' : 'text-[#959085]'
-                }`}
-              >
-                {isGoingDark ? 'Архив Министерства' : 'Город Должен Пасть'}
-              </span>
-            </div>
-          </div>
-
-          {/* Desktop Navigation Links */}
-          <nav
-            className={`hidden xl:flex items-center gap-1 p-1 ${
+            className={`w-8 h-8 xl:w-10 xl:h-10 flex items-center justify-center transition-transform duration-100 group-hover:translate-x-[-1px] group-hover:translate-y-[-1px] ${
               isGoingDark
-                ? 'bg-[#03060e] rounded-xs border-2 border-black shadow-[3px_3px_0_#000000]'
-                : 'bg-[#0d0f17] rounded-xl border border-[#262c3e]'
+                ? 'border-2 border-black shadow-[3px_3px_0_#000000] bg-[linear-gradient(90deg,#000000_46%,#f8fafc_46%,#f8fafc_54%,#0a1224_54%)]'
+                : 'bg-hellboy-crimson border-2 border-bone-parchment ink-shadow'
             }`}
           >
-            {navItems.map(item => (
-              <button
-                key={item.id}
-                onClick={() => handleTabClick(item.id)}
-                className={`flex items-center gap-1.5 px-2.5 2xl:px-3.5 py-1.5 text-xs font-heading font-semibold whitespace-nowrap transition-colors ${
-                  isGoingDark ? 'rounded-xs' : 'rounded-lg'
-                } ${
-                  currentTab === item.id
-                    ? isGoingDark
-                      ? 'bg-[#b91c1c] text-white border border-black shadow-[2px_2px_0_#000000]'
-                      : 'bg-[#780016] text-white shadow-md border border-[#c59b27]/40'
-                    : isGoingDark
-                    ? 'text-[#94a3b8] hover:text-[#e2e8f0] hover:bg-[#111d38] border border-transparent'
-                    : 'text-[#959085] hover:text-[#e0dacf] hover:bg-[#1a1c26] border border-transparent'
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </nav>
-
-          {/* Tactical Going Dark Button (Visible on Desktop & Mobile) + Mobile Menu Trigger */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-pressed={isGoingDark}
-              title={isGoingDark ? 'Вернуться в классическую тему' : 'Активировать режим шпионского архива (Indigo / Mignola Noir)'}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-heading font-bold tracking-wider whitespace-nowrap cursor-pointer transition-all duration-150 ${
-                isGoingDark
-                  ? 'rounded-xs bg-[#0f1b38] text-[#f8fafc] border-2 border-[#38bdf8] shadow-[3px_3px_0_#000000] hover:bg-[#16274f]'
-                  : 'rounded-xl bg-[#0e1017] text-[#e0dacf] border border-[#3e321e] hover:border-[#38bdf8] hover:text-[#7dd3fc] shadow-md'
+            <span
+              className={`font-display text-lg xl:text-2xl font-bold leading-none ${
+                isGoingDark ? 'text-[#38bdf8] drop-shadow-[0_0_4px_#000]' : 'text-pure-white'
               }`}
             >
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 transition-all ${
-                  isGoingDark
-                    ? 'bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]'
-                    : 'bg-[#64748b]'
-                }`}
-              />
-              <MoonStar size={14} className={isGoingDark ? 'text-[#38bdf8]' : 'text-[#94a3b8]'} />
-              <span>Going Dark</span>
-            </button>
-
-            <div className="xl:hidden">
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className={`p-2 rounded-lg transition-colors ${
-                  isGoingDark
-                    ? 'text-[#cbd5e1] hover:text-white hover:bg-[#111d38]'
-                    : 'text-[#959085] hover:text-[#e0dacf] hover:bg-[#1a1c26]'
-                }`}
-                aria-label="Открыть меню"
-              >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
-            </div>
+              S
+            </span>
           </div>
-        </div>
-      </div>
+          <div className="flex flex-col">
+            <span
+              className={`font-condensed text-sm xl:text-lg font-bold tracking-widest uppercase leading-none ${
+                isGoingDark ? 'text-[#f8fafc]' : 'text-bone-parchment'
+              }`}
+            >
+              ШПИЛЬ
+            </span>
+            <span
+              className={`font-mono text-[10px] xl:text-[11px] font-bold uppercase tracking-wider leading-tight ${
+                isGoingDark ? 'text-[#7dd3fc]' : 'text-spire-gold'
+              }`}
+            >
+              {isGoingDark ? 'АРХИВ // СЕКРЕТНО' : 'B.P.R.D. // АРХИВ'}
+            </span>
+          </div>
+        </a>
 
-      {/* Mobile / Tablet Menu Dropdown (< xl) */}
-      {mobileMenuOpen && (
-        <div
-          className={`xl:hidden p-4 space-y-2 ${
+        {/* Desktop 6-Tab Navigation (1280px+, overflow-safe) */}
+        <nav
+          aria-label="Основная навигация"
+          className={`hidden xl:flex items-center gap-1 p-1 border-2 min-w-0 max-w-full overflow-x-auto no-scrollbar ${
             isGoingDark
-              ? 'border-b-2 border-t-2 border-black bg-[#060b18] shadow-[0_6px_0_#000000]'
-              : 'border-t border-[#262c3e] bg-[#090b12]'
+              ? 'bg-[#03060e] border-black shadow-[3px_3px_0_#000000]'
+              : 'bg-ink-charcoal border-stone-slate'
           }`}
         >
-          {navItems.map(item => (
+          {NAV_ITEMS.map(item => {
+            const isSelected = currentTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isSelected ? 'page' : undefined}
+                onClick={() => onTabChange(item.id)}
+                className={`inline-flex items-center px-3 2xl:px-4 py-1.5 font-condensed font-semibold text-[13px] 2xl:text-[14px] uppercase tracking-wider whitespace-nowrap transition-colors duration-100 shrink-0 cursor-pointer rounded-none ${
+                  isSelected
+                    ? isGoingDark
+                      ? 'bg-[#b91c1c] text-white border border-black shadow-[2px_2px_0_#000000]'
+                      : 'bg-hellboy-crimson text-pure-white'
+                    : isGoingDark
+                      ? 'text-[#94a3b8] hover:text-[#e2e8f0] hover:bg-[#111d38] border border-transparent'
+                      : 'text-ash-muted hover:text-bone-parchment hover:bg-stone-slate'
+                }`}
+              >
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Going Dark Trigger */}
+        <GoingDarkButton />
+      </div>
+
+      {/* Mobile & Tablet Horizontal Scrollable Navigation (< 1280px, Stitch 390px Spec) */}
+      <nav
+        aria-label="Мобильная навигация"
+        className="xl:hidden px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+      >
+        {NAV_ITEMS.map(item => {
+          const isSelected = currentTab === item.id;
+          return (
             <button
               key={item.id}
-              onClick={() => handleTabClick(item.id)}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-heading font-semibold transition-colors ${
-                isGoingDark ? 'rounded-xs' : 'rounded-xl'
-              } ${
-                currentTab === item.id
+              type="button"
+              aria-current={isSelected ? 'page' : undefined}
+              onClick={() => onTabChange(item.id)}
+              className={`inline-flex items-center px-3 py-1 font-condensed font-semibold text-[12px] uppercase tracking-wider whitespace-nowrap shrink-0 cursor-pointer rounded-none transition-colors duration-100 ${
+                isSelected
                   ? isGoingDark
-                    ? 'bg-[#b91c1c] text-white border-2 border-black shadow-[3px_3px_0_#000000]'
-                    : 'bg-[#780016] text-white border border-[#c59b27]/30'
+                    ? 'bg-[#b91c1c] text-white border border-black shadow-[2px_2px_0_#000000]'
+                    : 'bg-hellboy-crimson text-pure-white border border-hellboy-crimson'
                   : isGoingDark
-                  ? 'text-[#94a3b8] hover:text-[#e2e8f0] hover:bg-[#111d38]'
-                  : 'text-[#959085] hover:text-[#e0dacf] hover:bg-[#141724]'
+                    ? 'bg-[#03060e] border border-black text-[#94a3b8] hover:text-[#e2e8f0]'
+                    : 'bg-ink-charcoal border border-stone-slate text-ash-muted hover:text-bone-parchment'
               }`}
             >
-              {item.icon}
               <span>{item.label}</span>
             </button>
-          ))}
-        </div>
-      )}
+          );
+        })}
+      </nav>
     </header>
   );
 };
