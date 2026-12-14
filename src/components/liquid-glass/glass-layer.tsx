@@ -571,6 +571,7 @@ export function GlassLayer({
     let corner: number | null = null
     /** Its four corners where they differ (top left, top right, bottom right, bottom left), in px; null = all `corner`. */
     let corners: [number, number, number, number] | null = null
+    let hostBorderWidth = 1
     let surface: Rgb = [1, 1, 1]
     // Colours come from the host's own CSS (rest, hover, selected…) and cross-fade.
     let color: [Rgb, Rgb] = [
@@ -827,6 +828,7 @@ export function GlassLayer({
             host.style.transition = transition
             const next = mixRgb(surface, [fill[0], fill[1], fill[2]], fill[3])
             const nextBorder: Rgb | null = bw > 0 && bc[3] > 0.02 ? mixRgb(next, [bc[0], bc[1], bc[2]], bc[3]) : null
+            hostBorderWidth = bw > 0 ? bw : 1
             unpaintable = cannot || (fill[3] < 0.02 && !nextBorder)
             const now = sampled ? mixRgb(color[0], color[1], colorT) : next
             const nowBorder = sampled && border ? mixRgb(border[0], border[1], colorT) : (nextBorder ?? next)
@@ -970,7 +972,7 @@ export function GlassLayer({
               : undefined,
           // Shading bands deeper than a square corner would meet in diagonal seams: the bevel
           // stays within the corner, and the bend keeps the depth it has on a pill.
-          bevel: (corner === null ? bevel : Math.min(bevel, (radius / unit) * 1.2)) * Math.max(0.05, o?.bevel ?? 1),
+          bevel: (corner === null ? bevel : Math.max(Math.min(bevel, (radius / unit) * 1.2), o?.bevel ? 10 : 0)) * Math.max(0.05, o?.bevel ?? 1),
           band: corner === null || hasDroplet ? undefined : bevel * 0.35 * Math.max(0.05, o?.bendDepth ?? 1),
           shadow: (0.12 * lerp(0.55, 1, pc) * Math.max(0, o?.shadow ?? 1)) / strength,
           shadowSoftness: 34 * lerp(0.6, 1, pc) * Math.max(0.05, o?.shadowSoftness ?? 1),
@@ -992,8 +994,8 @@ export function GlassLayer({
           },
           color: mixRgb(color[0], color[1], colorT),
           border: border ? mixRgb(border[0], border[1], colorT) : undefined,
-          borderAlpha: clear ? borderAlpha : undefined,
-          borderWidth: clear ? o?.borderWidth : undefined,
+          borderAlpha: clear ? borderAlpha : o?.borderAlpha,
+          borderWidth: clear ? o?.borderWidth : (o?.borderWidth ?? hostBorderWidth),
           outline: clear && outline ? { ...outline, width: Math.max(0, o?.outlineWidth ?? 1) } : undefined,
           surface,
           edgeClear: 0.2,

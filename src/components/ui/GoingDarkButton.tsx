@@ -7,10 +7,9 @@ const TO_GOING_DARK_WAVE = ['#020617', '#1d4ed8', '#38bdf8', '#e0f2fe'] as const
 const TO_CLASSIC_WAVE = ['#09090B', '#C82829', '#C99A3B', '#E6DFD3'] as const;
 
 /**
- * Liquid Glass Action Button (`GlassActionButton`) for the `GOING DARK` theme switch.
- * Uses `material="tinted"` (zero sticky-header scroll DOM re-snapshotting),
- * gooey droplet merge animation, and a screen-wide WebGL Distortion Wave (`sweepPage`)
- * that preserves both the Classic Mignola & Adrian Stone layout and the original indigo Going Dark theme.
+ * Square-edged Liquid Glass Action Button (`GlassActionButton`) for the `GOING DARK` theme switch.
+ * Preserves sharp 0px corners, crimson/cyan indicator pip, crisp 2px gold/cyan border,
+ * gooey square droplet merge animation, and screen-wide WebGL Distortion Wave (`sweepPage`).
  */
 export const GoingDarkButton: React.FC = () => {
   const { isGoingDark, toggleTheme } = useTheme();
@@ -24,23 +23,48 @@ export const GoingDarkButton: React.FC = () => {
 
   const handleAction = async () => {
     setPendingTargetDark(!isGoingDark);
-    // Let the detached glass droplet glide and melt into the pill before the wave blooms.
+    // Let the detached glass square glide and melt into the rectangular body before the wave blooms.
     await new Promise<void>(resolve => {
       window.setTimeout(resolve, 160);
     });
   };
+
+  const pip = (
+    <span
+      aria-hidden="true"
+      className={`w-2 h-2 shrink-0 ${
+        isGoingDark
+          ? 'rounded-none bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]'
+          : 'rounded-none bg-hellboy-crimson'
+      }`}
+    />
+  );
+
+  const labelContent = (text: string) => (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+      {pip}
+      <span>{text}</span>
+    </span>
+  );
 
   return (
     <GlassActionButton
       id="going-dark-btn"
       material="tinted"
       size="sm"
+      optics={{
+        bevel: 1.35,
+        rim: 1.35,
+        reflection: 1.25,
+        borderWidth: 2,
+        borderAlpha: 1,
+      }}
       onAction={handleAction}
       resetAfter={1150}
       aria-pressed={isGoingDark}
       title={title}
-      pendingLabel={pendingTargetDark ? 'Во тьму' : 'К Шпилю'}
-      successLabel={pendingTargetDark ? 'Архив' : 'Шпиль'}
+      pendingLabel={labelContent(pendingTargetDark ? 'Во тьму' : 'К Шпилю')}
+      successLabel={labelContent(pendingTargetDark ? 'Архив' : 'Шпиль')}
       icon={
         <MoonStar
           size={14}
@@ -72,13 +96,13 @@ export const GoingDarkButton: React.FC = () => {
           },
         },
       }}
-      className={`font-mono !pl-3 text-[11px] xl:text-[12px] font-bold uppercase tracking-wider transition-colors ${
+      className={`!rounded-none [&>[data-glass-drop]]:!rounded-none font-mono !pl-3 text-[11px] xl:text-[12px] font-bold uppercase tracking-wider transition-colors ${
         isGoingDark
-          ? 'bg-[#0f1b38] text-[#f8fafc] border border-[#38bdf8] hover:bg-[#16274f] hover:text-white'
-          : 'bg-[#16161A] text-[#E6DFD3] border border-[#C99A3B] hover:bg-[#230b15] hover:text-white'
+          ? 'bg-[#0f1b38] text-[#f8fafc] border-2 border-[#38bdf8] hover:bg-[#16274f] hover:text-white'
+          : 'bg-[#16161A] text-[#E6DFD3] border-2 border-[#C99A3B] hover:bg-[#221a12] hover:text-white'
       }`}
     >
-      Going Dark
+      {labelContent('GOING DARK')}
     </GlassActionButton>
   );
 };

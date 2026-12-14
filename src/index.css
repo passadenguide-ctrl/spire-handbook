@@ -455,17 +455,6 @@
   background: var(--spire-crimson);
 }
 
-/* Preserve pill & detached droplet geometry for Liquid Glass Action Button only */
-[data-glass-host],
-[data-glass-host] [data-glass-drop] {
-  --radius-full: 9999px;
-}
-
-[data-glass-host].rounded-full,
-[data-glass-host] > [data-glass-drop] {
-  border-radius: 9999px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;

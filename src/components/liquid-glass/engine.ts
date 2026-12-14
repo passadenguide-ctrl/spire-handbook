@@ -1087,7 +1087,7 @@ float melt(float a, float b, float k) {
 float bodyShape(vec2 p) {
   float body = bodyRect(p - vec2(uBodyX, 0.0), uCorners);
   if (uDrop.y > 0.0) {
-    float d = length(p - vec2(uDrop.x, 0.0)) - uDrop.y;
+    float d = roundRect(p - vec2(uDrop.x, 0.0), vec2(uDrop.y), min(uRadius, uDrop.y));
     float k = max(uDrop.z, 1e-3);
     float h = clamp(0.5 + 0.5 * (d - body) / k, 0.0, 1.0);
     body = mix(d, body, h) - k * h * (1.0 - h);
