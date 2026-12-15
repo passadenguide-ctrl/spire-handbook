@@ -28,8 +28,14 @@ dist-ssr
 .env.*
 !.env.example
 
-# Local agent instructions & handoff notes
+# Local agent instructions & tool runtime files
 .agents/
+.codex/
+.gemini/
 AGENTS.md
-HANDOFF.md
+.impeccable/config.local.json
+.impeccable/live/*
+!.impeccable/live/config.json
+.impeccable/critique/*
+!.impeccable/critique/ignore.md
 
