@@ -120,7 +120,7 @@ export const ClassModal: React.FC<ClassModalProps> = ({
   );
 
   return (
-    <SpireModalShell onClose={onClose}>
+    <SpireModalShell onClose={onClose} heightClass="sm:h-[min(90dvh,860px)] sm:max-h-[92dvh]">
       {/* Mobile Sticky Compact Header */}
       <div
         className={`sm:hidden flex-shrink-0 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b-2 ${
@@ -185,7 +185,7 @@ export const ClassModal: React.FC<ClassModalProps> = ({
           </SpireButton>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
+        <div className="flex flex-col sm:flex-row gap-6 items-start">
           {characterClass.image && (
             <div
               className={`w-28 h-36 md:w-32 md:h-44 overflow-hidden flex-shrink-0 border-2 ink-shadow ${
@@ -370,26 +370,6 @@ export const ClassModal: React.FC<ClassModalProps> = ({
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
-
-            {/* Class Lore & Setting Context (description) */}
-            {characterClass.description && (
-              <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
-                <h4
-                  className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
-                    isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
-                  }`}
-                >
-                  О классе в мире Шпиля
-                </h4>
-                <div className="space-y-2.5 max-w-[75ch]">
-                  {characterClass.description.split(/\n\s*\n/).map((paragraph, i) => (
-                    <p key={i} className="font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment">
-                      {paragraph.trim()}
-                    </p>
-                  ))}
-                </div>
               </div>
             )}
 

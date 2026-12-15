@@ -77,7 +77,7 @@ export const ExtraAdvanceModal: React.FC<ExtraAdvanceModalProps> = ({
     : 'bg-ink-void border-2 border-stone-slate ink-shadow';
 
   return (
-    <SpireModalShell onClose={onClose}>
+    <SpireModalShell onClose={onClose} heightClass="sm:h-[min(90dvh,860px)] sm:max-h-[92dvh]">
       {/* Mobile Sticky Compact Header */}
       <div
         className={`sm:hidden flex-shrink-0 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b-2 ${
@@ -142,7 +142,7 @@ export const ExtraAdvanceModal: React.FC<ExtraAdvanceModalProps> = ({
           </SpireButton>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
+        <div className="flex flex-col sm:flex-row gap-6 items-start">
           {advance.image && (
             <div
               className={`w-28 h-36 md:w-32 md:h-44 overflow-hidden flex-shrink-0 border-2 ink-shadow ${

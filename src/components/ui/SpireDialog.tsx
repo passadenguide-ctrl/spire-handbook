@@ -5,6 +5,7 @@ interface SpireModalShellProps {
   onClose: () => void;
   children: React.ReactNode;
   maxWidthClass?: string;
+  heightClass?: string;
 }
 
 /**
@@ -16,6 +17,7 @@ export const SpireModalShell: React.FC<SpireModalShellProps> = ({
   onClose,
   children,
   maxWidthClass = 'sm:max-w-5xl',
+  heightClass = 'sm:h-auto sm:max-h-[92dvh]',
 }) => {
   const { isGoingDark } = useTheme();
 
@@ -26,7 +28,7 @@ export const SpireModalShell: React.FC<SpireModalShellProps> = ({
     >
       <div
         onClick={e => e.stopPropagation()}
-        className={`relative w-full h-[100dvh] sm:h-auto ${maxWidthClass} sm:max-h-[92dvh] flex flex-col rounded-none border-2 overflow-hidden ${
+        className={`relative w-full h-[100dvh] ${maxWidthClass} ${heightClass} flex flex-col rounded-none border-2 overflow-hidden ${
           isGoingDark
             ? 'spire-modal-shell border-black text-[#e2e8f0]'
             : 'double-frame crimson-shadow bg-ink-charcoal border-spire-gold text-bone-parchment'
