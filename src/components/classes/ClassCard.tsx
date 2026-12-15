@@ -8,6 +8,14 @@ interface ClassCardProps {
   onSelect: (characterClass: CharacterClass) => void;
 }
 
+function pluralizeAbilities(count: number): string {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod10 === 1 && mod100 !== 11) return `${count} способность`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} способности`;
+  return `${count} способностей`;
+}
+
 export const ClassCard: React.FC<ClassCardProps> = ({ characterClass, onSelect }) => {
   const { isGoingDark } = useTheme();
   const abilitiesCount = characterClass.abilities?.length || 0;
@@ -58,7 +66,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({ characterClass, onSelect }
                 : 'chamfer-tag bg-hellboy-crimson text-pure-white'
             }`}
           >
-            {abilitiesCount} способностей
+            {pluralizeAbilities(abilitiesCount)}
           </span>
         </div>
       </div>

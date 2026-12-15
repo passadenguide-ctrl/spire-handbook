@@ -82,7 +82,7 @@ export const GoingDarkButton: React.FC = () => {
           wave: SPIRE_WAVE_TUNE,
         },
       }}
-      className={`!rounded-none [&>[data-glass-drop]]:!rounded-none font-mono !pl-3 text-[11px] xl:text-[12px] font-bold uppercase tracking-wider transition-colors ${
+      className={`relative !rounded-none [&>[data-glass-drop]]:!rounded-none font-mono !pl-3 text-[11px] xl:text-[12px] font-bold uppercase tracking-wider transition-colors after:content-[''] after:absolute after:-inset-y-1.5 after:inset-x-0 xl:after:hidden ${
         isGoingDark
           ? 'bg-[#0f1b38] text-[#f8fafc] border-2 border-[#38bdf8] hover:bg-[#16274f] hover:text-white'
           : 'bg-[#16161A] text-[#E6DFD3] border-2 border-[#C99A3B] hover:bg-[#221a12] hover:text-white'

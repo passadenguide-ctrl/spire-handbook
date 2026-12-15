@@ -12,7 +12,20 @@ export const ClassesList: React.FC = () => {
   const { isGoingDark } = useTheme();
   const classes: CharacterClass[] = classesData as CharacterClass[];
 
-  const selectedClass = route.classId ? classes.find(c => c.id === route.classId) || null : null;
+  const selectedIndex = route.classId ? classes.findIndex(c => c.id === route.classId) : -1;
+  const selectedClass = selectedIndex >= 0 ? classes[selectedIndex] : null;
+
+  const handlePrevClass = () => {
+    if (selectedIndex < 0 || classes.length < 2) return;
+    const prevIdx = (selectedIndex - 1 + classes.length) % classes.length;
+    openClassModal(classes[prevIdx].id);
+  };
+
+  const handleNextClass = () => {
+    if (selectedIndex < 0 || classes.length < 2) return;
+    const nextIdx = (selectedIndex + 1) % classes.length;
+    openClassModal(classes[nextIdx].id);
+  };
 
   return (
     <div className="flex flex-col gap-6 md:gap-10">
@@ -66,8 +79,11 @@ export const ClassesList: React.FC = () => {
       {/* Detailed Dossier Modal */}
       {selectedClass && (
         <ClassModal
+          key={selectedClass.id}
           characterClass={selectedClass}
           onClose={closeClassModal}
+          onPrev={classes.length > 1 ? handlePrevClass : undefined}
+          onNext={classes.length > 1 ? handleNextClass : undefined}
         />
       )}
     </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CharacterClass, AbilityTier } from '../../types/game';
 import { TagBadge } from '../common/TagBadge';
 import { useTheme } from '../../theme/ThemeContext';
@@ -8,9 +8,16 @@ import { SpireButton, SpireCard, SpireModalShell, SpireTabs } from '@/components
 interface ClassModalProps {
   characterClass: CharacterClass;
   onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
 }
 
-export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose }) => {
+export const ClassModal: React.FC<ClassModalProps> = ({
+  characterClass,
+  onClose,
+  onPrev,
+  onNext,
+}) => {
   const { isGoingDark } = useTheme();
   const [activeTier, setActiveTier] = useState<AbilityTier | 'all'>('all');
   const [activeTab, setActiveTab] = useState<'overview' | 'traits' | 'abilities'>('overview');
@@ -36,6 +43,12 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  useEffect(() => {
+    if (bodyScrollRef.current) {
+      bodyScrollRef.current.scrollTop = 0;
+    }
+  }, [characterClass.id]);
+
   const handleTabSelect = (tab: 'overview' | 'traits' | 'abilities') => {
     setActiveTab(tab);
     if (bodyScrollRef.current) {
@@ -44,15 +57,20 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
   };
 
   const abilities = characterClass.abilities || [];
+  const coreCount = abilities.filter(a => a.tier === 'core').length;
+  const lowCount = abilities.filter(a => a.tier === 'low').length;
+  const mediumCount = abilities.filter(a => a.tier === 'medium').length;
+  const highCount = abilities.filter(a => a.tier === 'high').length;
+
   const filteredAbilities = abilities.filter(ab => activeTier === 'all' || ab.tier === activeTier);
 
-  const tierLabels: Record<AbilityTier | 'all', string> = {
-    all: 'Все способности',
-    core: 'Ключевые',
-    low: 'Малые',
-    medium: 'Средние',
-    high: 'Высокого уровня',
-  };
+  const tierFilterOptions: Array<{ id: AbilityTier | 'all'; label: string; count: number }> = [
+    { id: 'all', label: 'Все способности', count: abilities.length },
+    ...(coreCount > 0 ? [{ id: 'core' as const, label: 'Ключевые', count: coreCount }] : []),
+    ...(lowCount > 0 ? [{ id: 'low' as const, label: 'Малые', count: lowCount }] : []),
+    ...(mediumCount > 0 ? [{ id: 'medium' as const, label: 'Средние', count: mediumCount }] : []),
+    ...(highCount > 0 ? [{ id: 'high' as const, label: 'Высокого уровня', count: highCount }] : []),
+  ];
 
   const tabItems: Array<{ id: 'overview' | 'traits' | 'abilities'; mobileLabel: string; desktopLabel: string }> = [
     { id: 'overview', mobileLabel: '1. Обзор', desktopLabel: '1. Обзор и Лор класса' },
@@ -128,7 +146,7 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
             onClick={onClose}
             aria-label="Закрыть"
             title="Закрыть"
-            className="w-10 h-10 !px-0 flex-shrink-0"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] !px-0 flex-shrink-0"
           >
             <X size={18} />
           </SpireButton>
@@ -138,7 +156,9 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
           aria-label="Разделы класса"
           value={activeTab}
           onValueChange={handleTabSelect}
+          mobileLayout="grid"
           size="sm"
+          buttonClassName="min-h-[44px] !px-2 !font-condensed !text-[12px] !tracking-wide"
           options={tabItems.map(tab => ({
             value: tab.id,
             label: tab.mobileLabel,
@@ -323,98 +343,55 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
               </div>
             )}
 
-            {/* Stitch 2-Column Dossier Grid: СОПРОТИВЛЕНИЯ + КЛЮЧЕВАЯ МЕХАНИКА */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            {/* Horizontal Key Mechanics Container */}
+            {characterClass.keyMechanics && characterClass.keyMechanics.length > 0 && (
               <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
                 <h4
                   className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
                     isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
                   }`}
                 >
-                  Сопротивления и доступы
+                  Ключевая механика
                 </h4>
-                <div className="space-y-3 font-body text-[12px] md:text-[14px]">
-                  {characterClass.resistances && characterClass.resistances.length > 0 && (
-                    <div>
-                      <span className="font-mono text-[11px] font-bold uppercase text-ash-muted block mb-1.5">
-                        Свободные ячейки сопротивления
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {characterClass.resistances.map((res, i) => (
-                          <span
-                            key={i}
-                            className="chamfer-tag px-2.5 py-1 bg-hellboy-crimson text-pure-white font-mono text-[11px] font-bold uppercase tracking-wider lining-nums"
-                          >
-                            {res}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {characterClass.skills && characterClass.skills.length > 0 && (
-                    <div>
-                      <span className="font-mono text-[11px] font-bold uppercase text-ash-muted block mb-1.5">
-                        Навыки класса
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {characterClass.skills.map((sk, i) => (
-                          <span
-                            key={i}
-                            className="px-2.5 py-1 bg-ink-charcoal border border-stone-slate text-bone-parchment font-mono text-[11px] font-bold uppercase tracking-wider"
-                          >
-                            {sk}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {characterClass.domains && characterClass.domains.length > 0 && (
-                    <div>
-                      <span className="font-mono text-[11px] font-bold uppercase text-ash-muted block mb-1.5">
-                        Доступные сферы
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {characterClass.domains.map((dom, i) => (
-                          <span
-                            key={i}
-                            className="px-2.5 py-1 bg-ink-charcoal border border-spire-gold text-spire-gold font-mono text-[11px] font-bold uppercase tracking-wider"
-                          >
-                            {dom}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+                  {characterClass.keyMechanics.map((km, i) => (
+                    <li
+                      key={i}
+                      className={`p-3.5 border flex items-start gap-2.5 font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment ${
+                        isGoingDark ? 'bg-[#0D1322] border-[#1E293B]' : 'bg-ink-charcoal border-stone-slate'
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 mt-2 flex-shrink-0 ${
+                          isGoingDark ? 'bg-[#38BDF8]' : 'bg-hellboy-crimson'
+                        }`}
+                      />
+                      <span>{km}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Class Lore & Setting Context (description) */}
+            {characterClass.description && (
+              <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
+                <h4
+                  className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                    isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                  }`}
+                >
+                  О классе в мире Шпиля
+                </h4>
+                <div className="space-y-2.5 max-w-[75ch]">
+                  {characterClass.description.split(/\n\s*\n/).map((paragraph, i) => (
+                    <p key={i} className="font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment">
+                      {paragraph.trim()}
+                    </p>
+                  ))}
                 </div>
               </div>
-
-              {characterClass.keyMechanics && characterClass.keyMechanics.length > 0 && (
-                <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
-                  <h4
-                    className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
-                      isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
-                    }`}
-                  >
-                    Ключевая механика
-                  </h4>
-                  <ul className="space-y-2.5">
-                    {characterClass.keyMechanics.map((km, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2.5 font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment"
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 mt-2 flex-shrink-0 ${
-                            isGoingDark ? 'bg-[#38BDF8]' : 'bg-hellboy-crimson'
-                          }`}
-                        />
-                        <span>{km}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+            )}
 
             {/* What will you do */}
             {characterClass.whatWillYouDo && characterClass.whatWillYouDo.length > 0 && (
@@ -691,10 +668,12 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
                 aria-label="Фильтр уровня способностей"
                 value={activeTier}
                 onValueChange={setActiveTier}
+                mobileLayout="wrap"
                 size="sm"
-                options={(['all', 'core', 'low', 'medium', 'high'] as const).map(tier => ({
-                  value: tier,
-                  label: tierLabels[tier],
+                buttonClassName="min-h-[44px] sm:min-h-0"
+                options={tierFilterOptions.map(opt => ({
+                  value: opt.id,
+                  label: `${opt.label} (${opt.count})`,
                 }))}
               />
             </div>
@@ -749,16 +728,47 @@ export const ClassModal: React.FC<ClassModalProps> = ({ characterClass, onClose 
         )}
       </div>
 
-        {/* Footer */}
+        {/* Footer with Previous / Next Order Navigation + Close */}
         <div
-          className={`flex-shrink-0 p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex justify-end border-t-2 ${
+          className={`flex-shrink-0 p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-2 border-t-2 ${
             isGoingDark ? 'bg-[#03060e] border-black' : 'bg-ink-void border-stone-slate'
           }`}
         >
-        <SpireButton variant="crimson" size="md" onClick={onClose}>
-          Закрыть справочник класса
-        </SpireButton>
-      </div>
+          <div className="flex items-center gap-2">
+            {onPrev && (
+              <SpireButton
+                variant="subtle"
+                size="sm"
+                onClick={onPrev}
+                icon={<ChevronLeft size={14} />}
+                className="min-h-[44px] sm:min-h-0"
+              >
+                Предыдущий
+              </SpireButton>
+            )}
+            {onNext && (
+              <SpireButton
+                variant="subtle"
+                size="sm"
+                onClick={onNext}
+                icon={<ChevronRight size={14} />}
+                iconPosition="end"
+                className="min-h-[44px] sm:min-h-0"
+              >
+                Следующий
+              </SpireButton>
+            )}
+          </div>
+
+          <SpireButton
+            variant="crimson"
+            size="md"
+            onClick={onClose}
+            className="min-h-[44px] sm:min-h-0"
+          >
+            Закрыть справочник класса
+          </SpireButton>
+        </div>
     </SpireModalShell>
   );
 };
