@@ -22,7 +22,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     const handleHashChange = () => {
       const parsed = parseRoute(window.location.hash);
-      setRoute(parsed);
+      setRoute(prev => (buildRoutePath(prev) === buildRoutePath(parsed) ? prev : parsed));
     };
 
     window.addEventListener('hashchange', handleHashChange);
@@ -53,6 +53,10 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (!newRoute.advanceId) delete merged.advanceId;
         if (!newRoute.districtId) delete merged.districtId;
         if (!newRoute.rulesResistance) delete merged.rulesResistance;
+        if (!newRoute.equipmentCategory) delete merged.equipmentCategory;
+        if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
       }
 
       const targetPath = buildRoutePath(merged);

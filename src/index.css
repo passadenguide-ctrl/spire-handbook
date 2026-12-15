@@ -243,6 +243,104 @@
   }
 }
 
+/* Landing Poster Utilities (Mignola Poster Spec) */
+.ink-text-shadow {
+  text-shadow: 3px 3px 0px #09090B, -1px -1px 0px #09090B;
+}
+
+.landing-double-frame {
+  outline: 1px solid #272A30;
+  outline-offset: -6px;
+}
+
+:root[data-theme="going-dark"] .landing-double-frame {
+  outline: 1px solid #1e315c;
+  outline-offset: -6px;
+}
+
+.landing-chamfer-btn {
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+@media (min-width: 768px) {
+  .ink-text-shadow {
+    text-shadow: 4px 4px 0px #09090B, -1px -1px 0px #09090B;
+  }
+
+  .landing-double-frame {
+    outline-offset: -8px;
+  }
+
+  :root[data-theme="going-dark"] .landing-double-frame {
+    outline-offset: -8px;
+  }
+
+  .landing-chamfer-btn {
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+}
+
+.metal-sheen-btn {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+  --mx-pct: 50%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .metal-sheen-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+    background:
+      radial-gradient(
+        140px circle at var(--mx) var(--my),
+        rgba(255, 244, 214, 0.34) 0%,
+        rgba(201, 154, 59, 0.24) 36%,
+        transparent 72%
+      ),
+      linear-gradient(
+        115deg,
+        transparent 22%,
+        rgba(201, 154, 59, 0.16) 44%,
+        rgba(255, 248, 228, 0.32) 50%,
+        rgba(201, 154, 59, 0.16) 56%,
+        transparent 78%
+      );
+    background-size: 100% 100%, 220% 100%;
+    background-position: 0 0, calc(100% - var(--mx-pct, 50%)) 0;
+  }
+
+  :root[data-theme="going-dark"] .metal-sheen-btn::before {
+    background:
+      radial-gradient(
+        140px circle at var(--mx) var(--my),
+        rgba(224, 242, 254, 0.32) 0%,
+        rgba(56, 189, 248, 0.24) 36%,
+        transparent 72%
+      ),
+      linear-gradient(
+        115deg,
+        transparent 22%,
+        rgba(56, 189, 248, 0.16) 44%,
+        rgba(224, 242, 254, 0.3) 50%,
+        rgba(56, 189, 248, 0.16) 56%,
+        transparent 78%
+      );
+    background-size: 100% 100%, 220% 100%;
+    background-position: 0 0, calc(100% - var(--mx-pct, 50%)) 0;
+  }
+
+  .metal-sheen-btn:hover::before {
+    opacity: 1;
+  }
+}
+
 /* Mignola & Adrian Stone Classic Surfaces + Preserved Going Dark Comic Ink Surfaces */
 @layer components {
   .spire-banner {
@@ -459,5 +557,9 @@
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .metal-sheen-btn::before {
+    display: none !important;
   }
 }

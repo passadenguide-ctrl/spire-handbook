@@ -1,12 +1,13 @@
 import React from 'react';
 import { useTheme } from '../../theme/ThemeContext';
 import { GoingDarkButton } from '@/components/ui';
+import { MainTab } from '../../router/router';
 
-export type NavTab = 'classes' | 'extra' | 'lore' | 'map' | 'equipment' | 'rules';
+export type NavTab = Exclude<MainTab, 'landing'>;
 
 interface NavbarProps {
-  currentTab: NavTab;
-  onTabChange: (tab: NavTab) => void;
+  currentTab: MainTab;
+  onTabChange: (tab: MainTab) => void;
 }
 
 const NAV_ITEMS: Array<{
@@ -34,14 +35,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onTabChange }) => {
     >
       {/* Top Bar: Brand + Desktop 6-Tab Nav + Going Dark Button */}
       <div className="max-w-[1440px] mx-auto px-4 py-3 xl:px-6 xl:py-3.5 flex items-center justify-between gap-3 xl:gap-6">
-        {/* Brand Emblem */}
+        {/* Brand Emblem (Button-Container linking back to Landing Poster #/) */}
         <a
-          href="#/classes"
+          href="#/"
           onClick={e => {
             e.preventDefault();
-            onTabChange('classes');
+            onTabChange('landing');
           }}
-          className="flex items-center gap-2.5 xl:gap-3 shrink-0 group cursor-pointer"
+          aria-label="На главную страницу — Постер Шпиль"
+          title="На главную страницу"
+          className="flex items-center gap-2.5 xl:gap-3 shrink-0 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-spire-gold"
         >
           <div
             className={`w-8 h-8 xl:w-10 xl:h-10 flex items-center justify-center transition-transform duration-100 group-hover:translate-x-[-1px] group-hover:translate-y-[-1px] ${
@@ -60,8 +63,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onTabChange }) => {
           </div>
           <div className="flex flex-col">
             <span
-              className={`font-condensed text-sm xl:text-lg font-bold tracking-widest uppercase leading-none ${
-                isGoingDark ? 'text-[#f8fafc]' : 'text-bone-parchment'
+              className={`font-condensed text-sm xl:text-lg font-bold tracking-widest uppercase leading-none transition-colors duration-100 ${
+                isGoingDark
+                  ? 'text-[#f8fafc] group-hover:text-[#7dd3fc]'
+                  : 'text-bone-parchment group-hover:text-spire-gold'
               }`}
             >
               ШПИЛЬ

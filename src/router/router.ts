@@ -1,4 +1,4 @@
-export type MainTab = 'classes' | 'extra' | 'lore' | 'map' | 'equipment' | 'rules';
+export type MainTab = 'landing' | 'classes' | 'extra' | 'lore' | 'map' | 'equipment' | 'rules';
 export type LoreCategory = 'intro' | 'races' | 'domains' | 'gods';
 
 export interface AppRoute {
@@ -15,7 +15,7 @@ export interface AppRoute {
 }
 
 export const DEFAULT_ROUTE: AppRoute = {
-  tab: 'classes',
+  tab: 'landing',
   loreTab: 'intro',
   raceId: 'drow',
   godSubsectionId: 'damnu',
@@ -91,8 +91,8 @@ export function parseRoute(hashString: string): AppRoute {
     return parseLoreSegments(segments.slice(second === 'lore' ? 2 : 1));
   }
 
-  // 5. Lore: #/lore or #/lore/:loreTab/...
-  if (first === 'lore') {
+  // 5. Lore (with #/chronicles alias): #/lore or #/lore/:loreTab/...
+  if (first === 'lore' || first === 'chronicles') {
     return parseLoreSegments(segments.slice(1));
   }
 
@@ -105,8 +105,8 @@ export function parseRoute(hashString: string): AppRoute {
     };
   }
 
-  // 7. Rules: #/rules or #/rules/:resistance
-  if (first === 'rules') {
+  // 7. Rules (with #/mechanics alias): #/rules or #/rules/:resistance
+  if (first === 'rules' || first === 'mechanics') {
     return {
       ...DEFAULT_ROUTE,
       tab: 'rules',
@@ -154,7 +154,11 @@ function parseLoreSegments(segments: string[]): AppRoute {
  * Builds a hash path string from an AppRoute.
  */
 export function buildRoutePath(route: Partial<AppRoute>): string {
-  const tab = route.tab || 'classes';
+  const tab = route.tab || 'landing';
+
+  if (tab === 'landing') {
+    return `#/`;
+  }
 
   if (tab === 'classes') {
     return route.classId ? `#/classes/${route.classId}` : `#/classes`;
@@ -202,5 +206,5 @@ export function buildRoutePath(route: Partial<AppRoute>): string {
     return route.rulesResistance ? `#/rules/${route.rulesResistance}` : `#/rules`;
   }
 
-  return `#/classes`;
+  return `#/`;
 }
