@@ -188,7 +188,7 @@ export const ExtraAdvanceModal: React.FC<ExtraAdvanceModalProps> = ({
 
             {advance.quote && (
               <blockquote
-                className={`mt-3 border-l-4 pl-4 py-0.5 italic font-display text-[17px] md:text-[19px] leading-relaxed ${
+                className={`mt-3 border-l-4 pl-4 py-0.5 font-flavor text-[18px] md:text-[20px] leading-relaxed ${
                   isGoingDark ? 'border-[#38BDF8] text-[#CBD5E1]' : 'border-hellboy-crimson text-bone-parchment'
                 }`}
               >
@@ -270,7 +270,7 @@ export const ExtraAdvanceModal: React.FC<ExtraAdvanceModalProps> = ({
                 )}
                 {advance.quote && (
                   <blockquote
-                    className={`flex-1 border-l-2 pl-3 italic font-display text-[15px] leading-snug ${
+                    className={`flex-1 border-l-2 pl-3 font-flavor text-[16px] leading-relaxed ${
                       isGoingDark ? 'border-[#38BDF8] text-[#E6DFD3]' : 'border-hellboy-crimson text-bone-parchment'
                     }`}
                   >

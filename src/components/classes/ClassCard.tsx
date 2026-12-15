@@ -84,7 +84,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({ characterClass, onSelect }
       <div className="p-5 md:p-6 flex-1 flex flex-col justify-between gap-5">
         {characterClass.quote ? (
           <blockquote
-            className={`border-l-2 md:border-l-4 pl-3.5 md:pl-4 py-0.5 italic font-display text-[17px] md:text-[18px] leading-relaxed line-clamp-5 ${
+            className={`border-l-2 md:border-l-4 pl-3.5 md:pl-4 py-0.5 font-flavor text-[17px] md:text-[18px] leading-relaxed line-clamp-5 ${
               isGoingDark
                 ? 'border-[#38bdf8] text-[#cbd5e1]'
                 : 'border-hellboy-crimson text-bone-parchment'

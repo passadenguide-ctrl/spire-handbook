@@ -14,6 +14,7 @@
   --color-pure-white: #FFFFFF;
 
   --font-display: "Cormorant Garamond", serif;
+  --font-flavor: "Literata", Georgia, serif;
   --font-condensed: "Oswald", sans-serif;
   --font-body: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
@@ -142,11 +143,11 @@
   }
 
   .font-flavor {
-    font-family: "Cormorant Garamond", Georgia, serif;
+    font-family: var(--font-flavor);
     font-variant-numeric: lining-nums;
     font-style: italic;
-    font-size: 1.15em;
-    line-height: 1.6;
+    font-weight: 400;
+    line-height: 1.65;
   }
 }
 

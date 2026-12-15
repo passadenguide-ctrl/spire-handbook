@@ -569,8 +569,8 @@ export const RulesAndTools: React.FC = () => {
                   </p>
 
                   <blockquote
-                    className={`border-l-2 md:border-l-4 pl-3 md:pl-3.5 py-0.5 italic font-display text-[15px] md:text-[16px] leading-relaxed text-ash-muted ${
-                      isGoingDark ? 'border-[#38BDF8]' : 'border-hellboy-crimson'
+                    className={`border-l-2 md:border-l-4 pl-3 md:pl-3.5 py-0.5 font-flavor text-[16px] md:text-[17px] leading-relaxed ${
+                      isGoingDark ? 'border-[#38BDF8] text-[#cbd5e1]' : 'border-hellboy-crimson text-bone-parchment'
                     }`}
                   >
                     <span className="not-italic font-mono text-[10px] font-bold uppercase tracking-wider text-spire-gold block mb-1">

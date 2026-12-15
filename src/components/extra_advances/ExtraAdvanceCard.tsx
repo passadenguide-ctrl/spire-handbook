@@ -93,7 +93,7 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({ advance, onS
       <div className="p-4 md:p-5 flex-1 flex flex-col justify-between gap-3.5">
         {advance.quote && (
           <blockquote
-            className={`border-l-2 md:border-l-4 pl-3 md:pl-4 py-0.5 italic font-display text-[16px] md:text-[17px] leading-relaxed line-clamp-4 ${
+            className={`border-l-2 md:border-l-4 pl-3 md:pl-4 py-0.5 font-flavor text-[17px] md:text-[18px] leading-relaxed line-clamp-4 ${
               isGoingDark
                 ? 'border-[#38bdf8] text-[#cbd5e1]'
                 : 'border-hellboy-crimson text-bone-parchment'
