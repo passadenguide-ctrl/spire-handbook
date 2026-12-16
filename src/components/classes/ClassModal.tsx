@@ -385,6 +385,32 @@ export const ClassModal: React.FC<ClassModalProps> = ({
                 </div>
               )}
 
+              {/* Class-specific Rule Block (e.g. Blood-Witchery) */}
+              {characterClass.specialRule && (
+                <div
+                  className={`p-4 md:p-5 space-y-2.5 border-2 border-l-4 ink-shadow ${
+                    isGoingDark
+                      ? 'bg-[#0a1224] border-black border-l-[#38BDF8]'
+                      : 'bg-ink-void border-stone-slate border-l-spire-gold'
+                  }`}
+                >
+                  <h4
+                    className={`font-condensed text-[15px] font-bold uppercase tracking-wider ${
+                      isGoingDark ? 'text-[#7DD3FC]' : 'text-spire-gold'
+                    }`}
+                  >
+                    {characterClass.specialRule.title}
+                  </h4>
+                  <div className="space-y-2.5 max-w-[75ch]">
+                    {characterClass.specialRule.paragraphs.map((paragraph, i) => (
+                      <p key={i} className="font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              )}
+
             {/* What will you do */}
             {characterClass.whatWillYouDo && characterClass.whatWillYouDo.length > 0 && (
               <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
@@ -500,9 +526,11 @@ export const ClassModal: React.FC<ClassModalProps> = ({
                   >
                     Стартовая Экипировка (Equipment)
                   </h4>
-                  <span className="font-mono text-[11px] font-bold uppercase text-ash-muted">
-                    Выберите подходящий стартовый комплект
-                  </span>
+                  {characterClass.equipment.choiceGroups && characterClass.equipment.choiceGroups.length > 0 && (
+                    <span className="font-mono text-[11px] font-bold uppercase text-ash-muted">
+                      Выберите подходящий стартовый комплект
+                    </span>
+                  )}
                 </div>
 
                 {characterClass.equipment.fixed && characterClass.equipment.fixed.length > 0 && (
@@ -708,7 +736,7 @@ export const ClassModal: React.FC<ClassModalProps> = ({
                           </span>
                         </div>
                       </div>
-                      <p className="font-body text-[12px] md:text-[14px] leading-relaxed text-bone-parchment">
+                      <p className="font-body text-[12px] md:text-[14px] leading-relaxed text-bone-parchment whitespace-pre-line">
                         {ab.description}
                       </p>
                     </div>

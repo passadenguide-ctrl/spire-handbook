@@ -37,6 +37,10 @@ export interface CharacterClass {
   keyMechanics?: string[];
   whatWillYouDo?: string[];
   summary?: string;
+  specialRule?: {
+    title: string;
+    paragraphs: string[];
+  };
   resistances: string[];
   refresh: string;
   skills: string[];
