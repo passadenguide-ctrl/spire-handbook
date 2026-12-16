@@ -357,7 +357,7 @@ export const ClassModal: React.FC<ClassModalProps> = ({
                 </div>
               )}
 
-              {/* Horizontal Key Mechanics Container */}
+              {/* Key Mechanics Container (Single container with horizontal bullets) */}
               {characterClass.keyMechanics && characterClass.keyMechanics.length > 0 && (
                 <div className={`${boxClass} p-4 md:p-5 space-y-3`}>
                   <h4
@@ -367,25 +367,23 @@ export const ClassModal: React.FC<ClassModalProps> = ({
                   >
                     Ключевая механика
                   </h4>
-                  <ul className="grid grid-cols-1 xl:grid-cols-3 gap-3 md:gap-4">
-                  {characterClass.keyMechanics.map((km, i) => (
-                    <li
-                      key={i}
-                      className={`p-3.5 border flex items-start gap-2.5 font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment ${
-                        isGoingDark ? 'bg-[#0D1322] border-[#1E293B]' : 'bg-ink-charcoal border-stone-slate'
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 mt-2 flex-shrink-0 ${
-                          isGoingDark ? 'bg-[#38BDF8]' : 'bg-hellboy-crimson'
-                        }`}
-                      />
-                      <span>{km}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+                  <ul className="space-y-2.5">
+                    {characterClass.keyMechanics.map((km, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-2.5 font-body text-[13px] md:text-[14px] leading-relaxed text-bone-parchment"
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 mt-2 flex-shrink-0 ${
+                            isGoingDark ? 'bg-[#38BDF8]' : 'bg-hellboy-crimson'
+                          }`}
+                        />
+                        <span>{km}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
             {/* What will you do */}
             {characterClass.whatWillYouDo && characterClass.whatWillYouDo.length > 0 && (
