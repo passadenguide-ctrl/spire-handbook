@@ -195,25 +195,6 @@ export const ExtraAdvanceModal: React.FC<ExtraAdvanceModalProps> = ({
                 {advance.quote}
               </blockquote>
             )}
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <span
-                className={`px-2.5 py-1 border font-mono text-[11px] font-bold lining-nums inline-flex items-center gap-1.5 ${
-                  isGoingDark
-                    ? 'bg-[#0D1322] text-[#7DD3FC] border-[#38BDF8]'
-                    : 'bg-ink-charcoal text-bone-parchment border-spire-gold'
-                }`}
-              >
-                <span className="uppercase text-spire-gold">Требование:</span>
-                <span>{advance.requirement}</span>
-              </span>
-              {advance.refresh && (
-                <span className="chamfer-tag px-2.5 py-1 bg-hellboy-crimson text-pure-white font-mono text-[11px] font-bold lining-nums inline-flex items-center gap-1.5">
-                  <span className="uppercase">Отдушина:</span>
-                  <span>{advance.refresh}</span>
-                </span>
-              )}
-            </div>
           </div>
         </div>
 
