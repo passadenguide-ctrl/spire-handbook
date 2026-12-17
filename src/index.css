@@ -564,3 +564,174 @@
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   Extra Advances Spoiler & Declassification Effects (Dual Theme)
+   ========================================================================== */
+@keyframes spireShakeError {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-7px); }
+  30% { transform: translateX(6px); }
+  45% { transform: translateX(-5px); }
+  60% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+.spire-shake-error {
+  animation: spireShakeError 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.spire-status-err {
+  text-shadow: 2px 0 rgba(200, 40, 41, 0.6), -2px 0 rgba(201, 154, 59, 0.45);
+}
+
+:root[data-theme="going-dark"] .spire-status-err {
+  text-shadow: 2px 0 rgba(255, 0, 85, 0.55), -2px 0 rgba(56, 189, 248, 0.5);
+}
+
+@keyframes spireStampSlam {
+  0% { transform: rotate(-12deg) scale(2.05); opacity: 0; }
+  55% { transform: rotate(-2deg) scale(0.92); opacity: 1; }
+  75% { transform: rotate(-5deg) scale(1.04); }
+  100% { transform: rotate(-4deg) scale(1); }
+}
+
+.spire-stamp-slam {
+  animation: spireStampSlam 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Isolated RGB burst overlay inside card surface (keeps SpireCard outer shadow/stacking intact) */
+@keyframes spireRgbBurstOverlay {
+  0% {
+    opacity: 1;
+    box-shadow: inset 4px 0 0 rgba(200, 40, 41, 0.85), inset -4px 0 0 rgba(201, 154, 59, 0.8);
+    background-color: rgba(200, 40, 41, 0.12);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: inset -3px 0 0 rgba(200, 40, 41, 0.65), inset 3px 0 0 rgba(201, 154, 59, 0.65);
+    background-color: rgba(201, 154, 59, 0.08);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+@keyframes spireRgbBurstOverlayDark {
+  0% {
+    opacity: 1;
+    box-shadow: inset 4px 0 0 rgba(255, 42, 42, 0.85), inset -4px 0 0 rgba(56, 189, 248, 0.85);
+    background-color: rgba(56, 189, 248, 0.12);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: inset -3px 0 0 rgba(255, 42, 42, 0.65), inset 3px 0 0 rgba(56, 189, 248, 0.65);
+    background-color: rgba(185, 28, 28, 0.1);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+.spire-rgb-burst-overlay {
+  animation: spireRgbBurstOverlay 0.24s ease-out forwards;
+}
+
+:root[data-theme="going-dark"] .spire-rgb-burst-overlay {
+  animation: spireRgbBurstOverlayDark 0.24s ease-out forwards;
+}
+
+/* Redacted scrub bar & kinetic decryption front */
+.spire-redact-bar {
+  position: absolute;
+  inset: -1px 0;
+  z-index: 3;
+  background-color: #09090B;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    rgba(230, 223, 211, 0.06) 5px,
+    rgba(230, 223, 211, 0.06) 10px
+  );
+  border: 1px solid rgba(200, 40, 41, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transform-origin: right center;
+  transform: scaleX(1);
+  transition: transform 0.28s cubic-bezier(0.85, 0, 0.15, 1);
+}
+
+:root[data-theme="going-dark"] .spire-redact-bar {
+  background-color: #03050b;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    rgba(56, 189, 248, 0.08) 5px,
+    rgba(56, 189, 248, 0.08) 10px
+  );
+  border-color: rgba(185, 28, 28, 0.7);
+}
+
+.spire-redact-trail {
+  position: absolute;
+  inset: -1px 0;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent 0%, #C82829 100%);
+  opacity: 0;
+  transform-origin: right center;
+  transform: scaleX(1);
+  pointer-events: none;
+}
+
+:root[data-theme="going-dark"] .spire-redact-trail {
+  background: linear-gradient(90deg, transparent 0%, #38bdf8 100%);
+}
+
+@keyframes spireTrailFlash {
+  0% { opacity: 0.9; transform: scaleX(1); }
+  60% { opacity: 0.65; transform: scaleX(0.18); }
+  100% { opacity: 0; transform: scaleX(0); }
+}
+
+.spire-redact-wrap.is-scrubbed .spire-redact-bar {
+  transform: scaleX(0);
+}
+
+.spire-redact-wrap.is-scrubbed .spire-redact-trail {
+  animation: spireTrailFlash 0.36s cubic-bezier(0.85, 0, 0.15, 1) forwards;
+}
+
+.spire-glyph-front {
+  color: #C82829;
+  text-shadow: -2px 0 rgba(200, 40, 41, 0.75), 2px 0 rgba(201, 154, 59, 0.75);
+}
+
+:root[data-theme="going-dark"] .spire-glyph-front {
+  color: #38bdf8;
+  text-shadow: -2px 0 rgba(255, 0, 85, 0.8), 2px 0 rgba(56, 189, 248, 0.85);
+}
+
+.spire-laser-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 20;
+  background: #C82829;
+  border-top: 1px solid #C99A3B;
+  pointer-events: none;
+}
+
+:root[data-theme="going-dark"] .spire-laser-line {
+  background: #38bdf8;
+  border-top: 1px solid #e0f2fe;
+  box-shadow: 0 0 12px 2px rgba(56, 189, 248, 0.75);
+}

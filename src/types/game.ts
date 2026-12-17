@@ -52,6 +52,11 @@ export interface CharacterClass {
   abilities: Ability[];
 }
 
+export interface ExtraAdvanceSpoiler {
+  enabled: boolean;
+  codeword: string;
+}
+
 export interface ExtraAdvance {
   id: string;
   nameRu: string;
@@ -64,6 +69,7 @@ export interface ExtraAdvance {
   refresh: string;
   image?: string;
   abilities: Ability[];
+  spoiler?: ExtraAdvanceSpoiler;
 }
 
 export interface Landmark {
