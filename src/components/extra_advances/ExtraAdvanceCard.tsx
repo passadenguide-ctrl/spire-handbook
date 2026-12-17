@@ -8,6 +8,14 @@ interface ExtraAdvanceCardProps {
   onSelect: (advance: ExtraAdvance) => void;
 }
 
+function pluralizeAbilities(count: number): string {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod10 === 1 && mod100 !== 11) return `${count} способность`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} способности`;
+  return `${count} способностей`;
+}
+
 export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({ advance, onSelect }) => {
   const { isGoingDark } = useTheme();
   const abilities = advance.abilities || [];
@@ -43,14 +51,14 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({ advance, onS
               : 'chamfer-tag bg-hellboy-crimson text-pure-white'
           }`}
         >
-          {abilities.length} способностей
+          {pluralizeAbilities(abilities.length)}
         </span>
       </div>
 
-      {/* Artwork Frame (0px, clean crop) */}
+      {/* Artwork Frame (0px, 2/3 aspect ratio crop) */}
       {advance.image && (
         <div
-          className={`relative h-52 md:h-64 w-full overflow-hidden border-b-2 ${
+          className={`relative aspect-[2/3] w-full overflow-hidden border-b-2 ${
             isGoingDark ? 'bg-[#040812] border-black' : 'bg-ink-void border-stone-slate'
           }`}
         >
