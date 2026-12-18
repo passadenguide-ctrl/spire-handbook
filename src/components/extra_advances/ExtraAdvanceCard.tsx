@@ -118,10 +118,11 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
 
   // Sync external lock state changes (unless mid-declassification or manually concealed by authorized user)
   useEffect(() => {
-    if (isLocked && revealPhase !== 'locked') {
+    if (isLocked && (revealPhase !== 'locked' || isConcealed)) {
       clearAllAnimations();
       setIsConcealed(false);
       setRevealPhase('locked');
+      setCodeInput('');
       setStampDeclassified(false);
       setRgbBurstActive(false);
       setScrubStep(0);
@@ -600,7 +601,7 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
                   <button
                     type="button"
                     onClick={handleConceal}
-                    className={`h-8 px-2.5 border-2 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                    className={`h-9 px-3 border-2 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                       isGoingDark
                         ? 'bg-[#03050b] border-[#1e315c] text-[#a9c6e8] hover:border-[#38bdf8] hover:text-white shadow-[2px_2px_0px_#000000]'
                         : 'bg-ink-void border-stone-slate text-ash-muted hover:border-spire-gold hover:text-bone-parchment'
@@ -611,7 +612,7 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
                 )}
                 <span
                   aria-hidden="true"
-                  className={`w-8 h-8 flex items-center justify-center border-2 font-mono text-sm font-bold transition-colors ${
+                  className={`w-9 h-9 flex items-center justify-center border-2 font-mono text-sm font-bold transition-colors ${
                     isGoingDark
                       ? 'bg-[#03050b] border-black text-[#38bdf8] shadow-[2px_2px_0px_#000000] group-hover:bg-[#b91c1c] group-hover:text-white'
                       : 'chamfer-btn bg-ink-void border-stone-slate text-spire-gold group-hover:bg-hellboy-crimson group-hover:border-hellboy-crimson group-hover:text-pure-white'
@@ -638,8 +639,8 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
                 >
                   ДОПУСК СОХРАНЁН
                 </div>
-                <div className="font-mono text-[10px] text-ash-muted truncate">
-                  Повторный ввод пароля не требуется
+                <div className="font-mono text-[10px] text-ash-muted">
+                  Без повторного ввода пароля
                 </div>
               </div>
               <SpireButton
