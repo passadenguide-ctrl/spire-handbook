@@ -778,3 +778,39 @@
   background: linear-gradient(105deg, transparent 30%, rgba(226, 239, 255, 0.3) 50%, transparent 70%);
 }
 
+/* Iron Reliquary Double-Door Seam Flash & Seal Fracture */
+@keyframes spireSeamFlash {
+  0% { opacity: 0; transform: scaleY(0.15); }
+  30% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(1); }
+}
+
+.spire-seam-flash {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  z-index: 20;
+  pointer-events: none;
+  background: #E6DFD3;
+  box-shadow: 0 0 14px #C99A3B, 0 0 28px #C82829;
+  animation: spireSeamFlash 560ms ease-out forwards;
+}
+
+:root[data-theme="going-dark"] .spire-seam-flash {
+  background: #f2f7ff;
+  box-shadow: 0 0 16px #38bdf8, 0 0 32px #1d4ed8;
+}
+
+@keyframes spireSealBreak {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  25% { opacity: 1; transform: scale(1.12) rotate(-6deg); }
+  100% { opacity: 0; transform: scale(0.45) rotate(18deg); }
+}
+
+.spire-seal-break {
+  animation: spireSealBreak 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+

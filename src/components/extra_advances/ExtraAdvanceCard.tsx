@@ -3,7 +3,7 @@ import { ExtraAdvance } from '../../types/game';
 import { useTheme } from '../../theme/ThemeContext';
 import { SpireButton, SpireCard } from '@/components/ui';
 import { RedactedField, RevealPhase } from './RedactedField';
-import { StainedGlassVeil } from './StainedGlassVeil';
+import { ReliquaryDoorsVeil } from './ReliquaryDoorsVeil';
 import { hasSpoiler, verifyAdvanceCodeword } from '../../utils/extraAdvanceSpoiler';
 import { gothicAudio } from '../../utils/gothicAudio';
 
@@ -377,7 +377,7 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
           )}
         </div>
 
-        {/* Artwork Frame (0px, 2/3 aspect ratio crop) + Stained-Glass Mosaic Veil */}
+        {/* Artwork Frame (0px, 2/3 aspect ratio crop) + Iron Reliquary Double Doors */}
         {advance.image ? (
           <div
             className={`relative aspect-[2/3] w-full overflow-hidden border-b-2 ${
@@ -398,13 +398,13 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
             )}
 
             {advanceHasSpoiler && (
-              <StainedGlassVeil
+              <ReliquaryDoorsVeil
                 isCovered={revealPhase === 'locked'}
-                burstTrigger={burstTrigger}
+                openTrigger={burstTrigger}
                 isGoingDark={isGoingDark}
                 stampText={isConcealed ? 'СОКРЫТО' : 'СОВЕРШЕННО СЕКРЕТНО'}
                 subtitleText={
-                  isConcealed ? '[ДОПУСК СОХРАНЁН]' : '[ГРАФИЧЕСКИЕ ДАННЫЕ ЗАСЕКРЕЧЕНЫ]'
+                  isConcealed ? '[ДОПУСК СОХРАНЁН]' : '[ЗАТВОР ЗАКРЫТ]'
                 }
                 hintText={
                   isConcealed
