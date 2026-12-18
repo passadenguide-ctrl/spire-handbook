@@ -3,7 +3,8 @@ import { ExtraAdvance } from '../../types/game';
 import { useTheme } from '../../theme/ThemeContext';
 import { SpireButton, SpireCard } from '@/components/ui';
 import { RedactedField, RevealPhase } from './RedactedField';
-import { verifyAdvanceCodeword } from '../../utils/extraAdvanceSpoiler';
+import { StainedGlassVeil } from './StainedGlassVeil';
+import { hasSpoiler, verifyAdvanceCodeword } from '../../utils/extraAdvanceSpoiler';
 import { gothicAudio } from '../../utils/gothicAudio';
 
 interface ExtraAdvanceCardProps {
@@ -55,6 +56,9 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
   const displayName = advance.previewName || advance.nameRu;
 
   const [revealPhase, setRevealPhase] = useState<RevealPhase>(() => (isLocked ? 'locked' : 'unlocked'));
+  const [isConcealed, setIsConcealed] = useState(false);
+  const [burstTrigger, setBurstTrigger] = useState(0);
+  const [titleSweepKey, setTitleSweepKey] = useState(0);
   const [codeInput, setCodeInput] = useState('');
   const [statusText, setStatusText] = useState('ТРЕБУЕТСЯ КОД ДОПУСКА');
   const [statusType, setStatusType] = useState<'idle' | 'err' | 'ok'>('idle');
@@ -65,9 +69,8 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
   const [stampDeclassified, setStampDeclassified] = useState(false);
   const [rgbBurstActive, setRgbBurstActive] = useState(false);
   const [scrubStep, setScrubStep] = useState(0);
-  const [isScanning, setIsScanning] = useState(false);
-  const [scanPct, setScanPct] = useState(0);
   const [imageReady, setImageReady] = useState(!isLocked);
+  const advanceHasSpoiler = hasSpoiler(advance);
 
   const cardWrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -112,24 +115,23 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
     };
   }, [clearAllAnimations]);
 
-  // Sync external lock state changes (unless mid-declassification animation)
+  // Sync external lock state changes (unless mid-declassification or manually concealed by authorized user)
   useEffect(() => {
     if (isLocked && revealPhase !== 'locked') {
       clearAllAnimations();
+      setIsConcealed(false);
       setRevealPhase('locked');
       setStampDeclassified(false);
       setRgbBurstActive(false);
       setScrubStep(0);
-      setIsScanning(false);
-      setScanPct(0);
       setImageReady(false);
       setStatusType('idle');
       setStatusText('ТРЕБУЕТСЯ КОД ДОПУСКА');
-    } else if (!isLocked && revealPhase === 'locked') {
+    } else if (!isLocked && revealPhase === 'locked' && !isConcealed) {
       setRevealPhase('unlocked');
       setImageReady(true);
     }
-  }, [isLocked, revealPhase, clearAllAnimations]);
+  }, [isLocked, isConcealed, revealPhase, clearAllAnimations]);
 
   // Handle focus redirect when arriving via direct URL to a locked advance
   useEffect(() => {
@@ -172,48 +174,15 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
     rafsRef.current.push(id);
   };
 
-  const runLaserScan = () => {
-    if (!mountedRef.current) return;
-    setIsScanning(true);
-    setScanPct(0);
-
-    const duration = 720;
-    const start = performance.now();
-
-    const scanStep = (now: number) => {
-      if (!mountedRef.current) return;
-      const elapsed = now - start;
-      const p = Math.min(elapsed / duration, 1);
-      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      setScanPct(eased * 100);
-
-      if (p < 1) {
-        gothicAudio.playDecryptTick();
-        const id = requestAnimationFrame(scanStep);
-        rafsRef.current.push(id);
-      } else {
-        setIsScanning(false);
-        setScanPct(100);
-        gothicAudio.playAccessGranted();
-        setStatusType('ok');
-        setStatusText('РАССЕКРЕЧЕНО');
-
-        registerTimer(() => {
-          setRevealPhase('unlocked');
-        }, 180);
-      }
-    };
-
-    const id = requestAnimationFrame(scanStep);
-    rafsRef.current.push(id);
-  };
-
   const startDeclassification = () => {
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    onUnlock(advance.id);
+    if (isLocked) {
+      onUnlock(advance.id);
+    }
+    setIsConcealed(false);
 
     if (prefersReducedMotion) {
       gothicAudio.playAccessGranted();
@@ -222,44 +191,51 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
       return;
     }
 
-    // Phase 1: Crypt impact, micro-shake, isolated RGB burst, stamp slam
+    // Phase 1: Crypt impact, shockwave, particle burst, stained-glass shatter, title glint
     gothicAudio.playUnlockImpact();
     setRevealPhase('unlocking');
     setStatusType('ok');
-    setStatusText('СНЯТИЕ ГРИФА...');
+    setStatusText('ПОКРОВ РАСКРЫВАЕТСЯ...');
     setStampDeclassified(true);
+    setBurstTrigger(prev => prev + 1);
+    setTitleSweepKey(prev => prev + 1);
     setRgbBurstActive(true);
     registerTimer(() => setRgbBurstActive(false), 260);
-    triggerMicroShake(4.6, 200);
+    triggerMicroShake(4.2, 200);
 
-    // Preload artwork immediately so Phase 4 never reveals an empty black frame
-    const imgPromise = preloadImage(advance.image, 1200).then(() => {
+    // Preload artwork immediately so shattered glass reveals the full image cleanly
+    preloadImage(advance.image, 1200).then(() => {
       if (mountedRef.current) setImageReady(true);
     });
 
     // Phase 2 + 3: Cascading redact scrub & kinetic glyph decryption
     const staggerMs = 75;
     [1, 2, 3, 4, 5].forEach((stepIdx, idx) => {
-      registerTimer(() => setScrubStep(stepIdx), 90 + idx * staggerMs);
+      registerTimer(() => setScrubStep(stepIdx), 110 + idx * staggerMs);
     });
 
-    // Phase 4: Vertical laser scan after image preload settles (or wait for text decryption when imageless)
-    const scanDelay = 480;
+    // Phase 4: Finish unlock after shatter + glyph decryption settle
     registerTimer(() => {
-      imgPromise.then(() => {
-        if (!mountedRef.current) return;
-        if (advance.image) {
-          runLaserScan();
-        } else {
-          registerTimer(() => {
-            gothicAudio.playAccessGranted();
-            setStatusType('ok');
-            setStatusText('РАССЕКРЕЧЕНО');
-            registerTimer(() => setRevealPhase('unlocked'), 180);
-          }, 820);
-        }
-      });
-    }, scanDelay);
+      gothicAudio.playAccessGranted();
+      setStatusType('ok');
+      setStatusText('ПОКРОВ РАСКРЫТ');
+      registerTimer(() => {
+        setRevealPhase('unlocked');
+      }, 160);
+    }, 1080);
+  };
+
+  const handleConceal = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    clearAllAnimations();
+    gothicAudio.playKeyClick();
+    setIsConcealed(true);
+    setRevealPhase('locked');
+    setStampDeclassified(false);
+    setRgbBurstActive(false);
+    setScrubStep(0);
+    setStatusType('ok');
+    setStatusText('ДОПУСК СОХРАНЁН');
   };
 
   const triggerAccessError = () => {
@@ -306,7 +282,11 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
 
   const handleCardClick = () => {
     if (revealPhase === 'locked') {
-      inputRef.current?.focus();
+      if (isConcealed) {
+        startDeclassification();
+      } else {
+        inputRef.current?.focus();
+      }
       return;
     }
     if (revealPhase === 'unlocking') {
@@ -397,14 +377,14 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
           )}
         </div>
 
-        {/* Artwork Frame (0px, 2/3 aspect ratio crop) or Classified Stamp Banner if imageless */}
+        {/* Artwork Frame (0px, 2/3 aspect ratio crop) + Stained-Glass Mosaic Veil */}
         {advance.image ? (
           <div
             className={`relative aspect-[2/3] w-full overflow-hidden border-b-2 ${
               isGoingDark ? 'bg-[#040812] border-black' : 'bg-ink-void border-stone-slate'
             }`}
           >
-            {!isSealed ? (
+            {(!isSealed || (revealPhase === 'unlocking' && imageReady)) && (
               <img
                 src={advance.image}
                 alt={advance.nameRu}
@@ -415,84 +395,23 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
                   (e.target as HTMLElement).style.display = 'none';
                 }}
               />
-            ) : (
-              <>
-                {/* Revealed Artwork Layer (only mounted during unlock scan after preload) */}
-                {revealPhase === 'unlocking' && imageReady && (
-                  <img
-                    src={advance.image}
-                    alt={advance.nameRu}
-                    decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover object-top z-[1]"
-                    style={{
-                      clipPath: isScanning
-                        ? `inset(0% 0% ${Math.max(0, 100 - scanPct).toFixed(2)}% 0%)`
-                        : 'inset(0% 0% 100% 0%)',
-                    }}
-                    onError={e => {
-                      (e.target as HTMLElement).style.display = 'none';
-                    }}
-                  />
-                )}
+            )}
 
-                {/* Locked Redacted Cover + Stamp */}
-                <div
-                  className={`absolute inset-0 z-10 flex flex-col items-center justify-center p-5 gap-4 text-center select-none spire-ink-hatch ${
-                    isGoingDark ? 'bg-[#03060f]' : 'bg-[#09090B]'
-                  }`}
-                  style={
-                    isScanning
-                      ? { clipPath: `inset(${Math.min(100, scanPct).toFixed(2)}% 0% 0% 0%)` }
-                      : undefined
-                  }
-                >
-                  <div
-                    key={stampDeclassified ? 'declassified' : 'classified'}
-                    className={`px-3.5 py-1.5 border-2 font-condensed text-lg sm:text-xl font-bold uppercase tracking-[0.14em] whitespace-nowrap -rotate-4 ${
-                      stampDeclassified ? 'spire-stamp-slam' : ''
-                    } ${
-                      stampDeclassified
-                        ? isGoingDark
-                          ? 'border-[#38bdf8] text-[#7dd3fc] bg-[#03050b] shadow-[3px_3px_0px_#000000]'
-                          : 'border-spire-gold text-spire-gold bg-ink-void ink-shadow'
-                        : isGoingDark
-                          ? 'border-[#b91c1c] text-[#fda4af] bg-[#03050b] shadow-[3px_3px_0px_#000000]'
-                          : 'border-hellboy-crimson text-hellboy-crimson bg-ink-void ink-shadow'
-                    }`}
-                  >
-                    {stampDeclassified ? 'РАССЕКРЕЧЕНО' : 'СОВЕРШЕННО СЕКРЕТНО'}
-                  </div>
-
-                  <div
-                    className={`px-3 py-1.5 border font-mono text-[10px] font-bold uppercase tracking-[0.14em] ${
-                      isGoingDark
-                        ? 'bg-[#040812] border-[#1e315c] text-[#7dd3fc]'
-                        : 'bg-ink-charcoal border-stone-slate text-ash-muted'
-                    }`}
-                  >
-                    [ГРАФИЧЕСКИЕ ДАННЫЕ ЗАСЕКРЕЧЕНЫ]
-                  </div>
-
-                  <span
-                    className={`font-mono text-[10px] uppercase tracking-wider ${
-                      isGoingDark ? 'text-[#94a3b8]' : 'text-ash-muted'
-                    }`}
-                  >
-                    {revealPhase === 'unlocking'
-                      ? 'Идёт снятие грифа секретности...'
-                      : 'Нажмите для ввода кодового слова'}
-                  </span>
-                </div>
-
-                {/* Vertical Laser Scan Beam (Phase 4) */}
-                {isScanning && (
-                  <div
-                    aria-hidden="true"
-                    className="spire-laser-line"
-                    style={{ top: `${Math.min(100, scanPct).toFixed(2)}%` }}
-                  />
-                )}
-              </>
+            {advanceHasSpoiler && (
+              <StainedGlassVeil
+                isCovered={revealPhase === 'locked'}
+                burstTrigger={burstTrigger}
+                isGoingDark={isGoingDark}
+                stampText={isConcealed ? 'СОКРЫТО' : 'СОВЕРШЕННО СЕКРЕТНО'}
+                subtitleText={
+                  isConcealed ? '[ДОПУСК СОХРАНЁН]' : '[ГРАФИЧЕСКИЕ ДАННЫЕ ЗАСЕКРЕЧЕНЫ]'
+                }
+                hintText={
+                  isConcealed
+                    ? 'НАЖМИТЕ ДЛЯ РАСКРЫТИЯ БЕЗ ПАРОЛЯ'
+                    : 'НАЖМИТЕ ДЛЯ ВВОДА КОДОВОГО СЛОВА'
+                }
+              />
             )}
           </div>
         ) : isSealed ? (
@@ -522,10 +441,13 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
 
         {/* Black Title Band (Always visible even when locked) */}
         <div
-          className={`px-4 py-2.5 md:px-5 md:py-3 border-b-2 ${
+          className={`relative overflow-hidden px-4 py-2.5 md:px-5 md:py-3 border-b-2 ${
             isGoingDark ? 'bg-[#03050b] border-black' : 'bg-ink-void border-stone-slate'
           }`}
         >
+          {titleSweepKey > 0 && (
+            <div key={titleSweepKey} aria-hidden="true" className="spire-title-sweep" />
+          )}
           <h2
             className={`font-condensed text-[21px] md:text-[24px] leading-tight font-bold uppercase tracking-wide transition-colors ${
               isGoingDark
@@ -637,7 +559,7 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
             </div>
           )}
 
-          {/* Footer CTA, Unlocking Status Strip, or Persistent Codeword Panel */}
+          {/* Footer CTA, Unlocking Status Strip, Concealed Reveal Button, or Persistent Codeword Panel */}
           {!isSealed ? (
             <div
               className={`pt-3 border-t flex items-center justify-between gap-2 ${
@@ -645,7 +567,7 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
               }`}
             >
               <span
-                className={`font-mono text-[11px] md:text-[12px] font-bold uppercase tracking-wider transition-colors ${
+                className={`font-mono text-[11px] md:text-[12px] font-bold uppercase tracking-wider transition-colors truncate ${
                   isGoingDark
                     ? 'text-[#7dd3fc] group-hover:text-white'
                     : 'text-spire-gold group-hover:text-bone-parchment'
@@ -653,16 +575,62 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
               >
                 Изучить продвижения
               </span>
-              <span
-                aria-hidden="true"
-                className={`w-8 h-8 flex items-center justify-center border-2 font-mono text-sm font-bold transition-colors ${
-                  isGoingDark
-                    ? 'bg-[#03050b] border-black text-[#38bdf8] shadow-[2px_2px_0px_#000000] group-hover:bg-[#b91c1c] group-hover:text-white'
-                    : 'chamfer-btn bg-ink-void border-stone-slate text-spire-gold group-hover:bg-hellboy-crimson group-hover:border-hellboy-crimson group-hover:text-pure-white'
-                }`}
+              <div className="flex items-center gap-2 shrink-0">
+                {advanceHasSpoiler && (
+                  <button
+                    type="button"
+                    onClick={handleConceal}
+                    className={`h-8 px-2.5 border-2 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                      isGoingDark
+                        ? 'bg-[#03050b] border-[#1e315c] text-[#a9c6e8] hover:border-[#38bdf8] hover:text-white shadow-[2px_2px_0px_#000000]'
+                        : 'bg-ink-void border-stone-slate text-ash-muted hover:border-spire-gold hover:text-bone-parchment'
+                    }`}
+                  >
+                    Сокрыть
+                  </button>
+                )}
+                <span
+                  aria-hidden="true"
+                  className={`w-8 h-8 flex items-center justify-center border-2 font-mono text-sm font-bold transition-colors ${
+                    isGoingDark
+                      ? 'bg-[#03050b] border-black text-[#38bdf8] shadow-[2px_2px_0px_#000000] group-hover:bg-[#b91c1c] group-hover:text-white'
+                      : 'chamfer-btn bg-ink-void border-stone-slate text-spire-gold group-hover:bg-hellboy-crimson group-hover:border-hellboy-crimson group-hover:text-pure-white'
+                  }`}
+                >
+                  →
+                </span>
+              </div>
+            </div>
+          ) : isConcealed && revealPhase === 'locked' ? (
+            <div
+              onClick={e => e.stopPropagation()}
+              className={`mt-auto p-3 border-2 flex items-center justify-between gap-3 ${
+                isGoingDark
+                  ? 'bg-[#03050b] border-black border-l-4 border-l-[#38bdf8] shadow-[4px_4px_0px_#000000]'
+                  : 'bg-ink-void border-stone-slate border-l-4 border-l-spire-gold ink-shadow'
+              }`}
+            >
+              <div className="min-w-0">
+                <div
+                  className={`font-mono text-[10px] font-bold uppercase tracking-[0.12em] ${
+                    isGoingDark ? 'text-[#7dd3fc]' : 'text-spire-gold'
+                  }`}
+                >
+                  ДОПУСК СОХРАНЁН
+                </div>
+                <div className="font-mono text-[10px] text-ash-muted truncate">
+                  Повторный ввод пароля не требуется
+                </div>
+              </div>
+              <SpireButton
+                type="button"
+                variant="crimson"
+                size="sm"
+                onClick={startDeclassification}
+                className="h-9 px-3 shrink-0"
               >
-                →
-              </span>
+                Раскрыть
+              </SpireButton>
             </div>
           ) : revealPhase === 'unlocking' ? (
             <div
