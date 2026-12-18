@@ -8,7 +8,6 @@ import { useRouter } from '../../router/RouterContext';
 import { useTheme } from '../../theme/ThemeContext';
 import { SpireCard, SpireInput } from '@/components/ui';
 import {
-  clearUnlockedExtraAdvances,
   isAdvanceLocked,
   loadUnlockedExtraAdvances,
   unlockExtraAdvanceInStorage,
@@ -60,11 +59,6 @@ export const ExtraAdvancesList: React.FC = () => {
 
   const handleUnlockAdvance = useCallback((advanceId: string) => {
     setUnlockedIds(prev => unlockExtraAdvanceInStorage(advanceId, prev));
-  }, []);
-
-  const handleResetUnlocks = useCallback(() => {
-    setUnlockedIds(clearUnlockedExtraAdvances());
-    setFocusAdvanceId(null);
   }, []);
 
   const handleToggleSound = () => {
@@ -158,21 +152,6 @@ export const ExtraAdvancesList: React.FC = () => {
             {soundEnabled ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}
             <span>Звук: {soundEnabled ? 'ВКЛ' : 'ВЫКЛ'}</span>
           </button>
-
-          {unlockedIds.size > 0 && (
-            <button
-              type="button"
-              onClick={handleResetUnlocks}
-              title="Сбросить сохранённый пароль (localStorage) для повторного теста"
-              className={`inline-flex items-center gap-1.5 px-3 py-2 font-mono text-[11px] md:text-[12px] font-bold uppercase tracking-wider border-2 transition-colors cursor-pointer ${
-                isGoingDark
-                  ? 'bg-[#03050b] border-[#b91c1c] shadow-[3px_3px_0px_#000000] text-[#fda4af] hover:bg-[#1a0509]'
-                  : 'bg-ink-void border-hellboy-crimson text-hellboy-crimson hover:bg-[#1d0b0d] ink-shadow'
-              }`}
-            >
-              <span>↺ Сбросить допуск</span>
-            </button>
-          )}
 
           <div
             className={`px-3.5 py-2 font-mono text-[11px] md:text-[12px] font-bold uppercase tracking-wider lining-nums border-2 ${
