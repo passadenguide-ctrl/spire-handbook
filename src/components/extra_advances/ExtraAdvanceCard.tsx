@@ -408,14 +408,6 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
                   burstTrigger={burstTrigger}
                   isGoingDark={isGoingDark}
                   stampText={isConcealed ? 'СОКРЫТО' : 'СОВЕРШЕННО СЕКРЕТНО'}
-                  subtitleText={
-                    isConcealed ? '[ДОПУСК СОХРАНЁН]' : '[ПОКРОВ ЛОМБРЕ АКТИВЕН]'
-                  }
-                  hintText={
-                    isConcealed
-                      ? 'НАЖМИТЕ ДЛЯ РАСКРЫТИЯ БЕЗ ПАРОЛЯ'
-                      : 'НАЖМИТЕ ДЛЯ ВВОДА КОДОВОГО СЛОВА'
-                  }
                 />
               ) : (
                 <ReliquaryDoorsVeil
@@ -423,14 +415,6 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
                   openTrigger={burstTrigger}
                   isGoingDark={isGoingDark}
                   stampText={isConcealed ? 'СОКРЫТО' : 'СОВЕРШЕННО СЕКРЕТНО'}
-                  subtitleText={
-                    isConcealed ? '[ДОПУСК СОХРАНЁН]' : '[ЗАТВОР ЗАКРЫТ]'
-                  }
-                  hintText={
-                    isConcealed
-                      ? 'НАЖМИТЕ ДЛЯ РАСКРЫТИЯ БЕЗ ПАРОЛЯ'
-                      : 'НАЖМИТЕ ДЛЯ ВВОДА КОДОВОГО СЛОВА'
-                  }
                 />
               )
             )}

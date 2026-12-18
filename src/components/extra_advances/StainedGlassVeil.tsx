@@ -38,10 +38,6 @@ interface StainedGlassVeilProps {
   mode?: 'shatter' | 'scan';
   /** Text rendered inside the central seal stamp when covered. */
   stampText?: string;
-  /** Subtitle under the seal stamp when covered. */
-  subtitleText?: string;
-  /** Hint below the seal stamp when covered. */
-  hintText?: string;
   /** Optional class override. */
   className?: string;
 }
@@ -162,8 +158,6 @@ export const StainedGlassVeil: React.FC<StainedGlassVeilProps> = ({
   isGoingDark,
   mode = 'scan',
   stampText = 'СОВЕРШЕННО СЕКРЕТНО',
-  subtitleText = '[ГРАФИЧЕСКИЕ ДАННЫЕ ЗАСЕКРЕЧЕНЫ]',
-  hintText = 'НАЖМИТЕ ДЛЯ ВВОДА КОДОВОГО СЛОВА',
   className = '',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -434,22 +428,6 @@ export const StainedGlassVeil: React.FC<StainedGlassVeilProps> = ({
         >
           {stampText}
         </div>
-        <div
-          className={`mt-3 px-3 py-1 border font-mono text-[10px] font-bold uppercase tracking-[0.12em] ${
-            isGoingDark
-              ? 'bg-[#040710]/90 border-[#64748b]/60 text-[#a9c6e8]'
-              : 'bg-ink-charcoal/95 border-stone-slate text-ash-muted'
-          }`}
-        >
-          {subtitleText}
-        </div>
-        <span
-          className={`mt-2.5 font-mono text-[10px] uppercase tracking-wider ${
-            isGoingDark ? 'text-[#e2efff]/85' : 'text-spire-gold'
-          }`}
-        >
-          {hintText}
-        </span>
       </div>
 
       {/* Spark / Star Particle Burst Canvas */}

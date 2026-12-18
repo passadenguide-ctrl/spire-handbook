@@ -9,10 +9,6 @@ interface ReliquaryDoorsVeilProps {
   isGoingDark: boolean;
   /** Primary stamp label centered on the closed seal. */
   stampText?: string;
-  /** Secondary bracketed tag under the seal. */
-  subtitleText?: string;
-  /** Hint below the tag. */
-  hintText?: string;
 }
 
 export const ReliquaryDoorsVeil: React.FC<ReliquaryDoorsVeilProps> = ({
@@ -20,8 +16,6 @@ export const ReliquaryDoorsVeil: React.FC<ReliquaryDoorsVeilProps> = ({
   openTrigger,
   isGoingDark,
   stampText = 'СОВЕРШЕННО СЕКРЕТНО',
-  subtitleText = '[ЗАТВОР ЗАКРЫТ]',
-  hintText = 'НАЖМИТЕ ДЛЯ ВВОДА КОДОВОГО СЛОВА',
 }) => {
   const doorHatch = isGoingDark
     ? 'repeating-linear-gradient(-45deg, rgba(148,163,184,0.04) 0px, rgba(148,163,184,0.04) 4px, transparent 4px, transparent 10px)'
@@ -148,24 +142,6 @@ export const ReliquaryDoorsVeil: React.FC<ReliquaryDoorsVeilProps> = ({
         >
           {stampText}
         </div>
-
-        <div
-          className={`mt-3 px-2.5 py-1 border font-mono text-[10px] font-bold uppercase tracking-[0.12em] ${
-            isGoingDark
-              ? 'bg-[#03050b]/95 border-[#1e315c] text-[#7dd3fc]'
-              : 'bg-ink-charcoal/95 border-stone-slate text-ash-muted'
-          }`}
-        >
-          {subtitleText}
-        </div>
-
-        <span
-          className={`mt-2 font-mono text-[10px] uppercase tracking-wider ${
-            isGoingDark ? 'text-[#e2efff]/85' : 'text-spire-gold'
-          }`}
-        >
-          {hintText}
-        </span>
       </div>
     </div>
   );
