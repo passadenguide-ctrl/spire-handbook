@@ -4,6 +4,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { SpireButton, SpireCard } from '@/components/ui';
 import { RedactedField, RevealPhase } from './RedactedField';
 import { ReliquaryDoorsVeil } from './ReliquaryDoorsVeil';
+import { StainedGlassVeil } from './StainedGlassVeil';
 import { hasSpoiler, verifyAdvanceCodeword } from '../../utils/extraAdvanceSpoiler';
 import { gothicAudio } from '../../utils/gothicAudio';
 
@@ -214,7 +215,8 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
       registerTimer(() => setScrubStep(stepIdx), 110 + idx * staggerMs);
     });
 
-    // Phase 4: Finish unlock after shatter + glyph decryption settle
+    // Phase 4: Finish unlock after doors open (Classic) or scan-beam clears stained glass (Going Dark)
+    const finishDelayMs = isGoingDark ? 1280 : 1080;
     registerTimer(() => {
       gothicAudio.playAccessGranted();
       setStatusType('ok');
@@ -222,7 +224,7 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
       registerTimer(() => {
         setRevealPhase('unlocked');
       }, 160);
-    }, 1080);
+    }, finishDelayMs);
   };
 
   const handleConceal = (e: React.MouseEvent) => {
@@ -398,20 +400,38 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
             )}
 
             {advanceHasSpoiler && (
-              <ReliquaryDoorsVeil
-                isCovered={revealPhase === 'locked'}
-                openTrigger={burstTrigger}
-                isGoingDark={isGoingDark}
-                stampText={isConcealed ? 'СОКРЫТО' : 'СОВЕРШЕННО СЕКРЕТНО'}
-                subtitleText={
-                  isConcealed ? '[ДОПУСК СОХРАНЁН]' : '[ЗАТВОР ЗАКРЫТ]'
-                }
-                hintText={
-                  isConcealed
-                    ? 'НАЖМИТЕ ДЛЯ РАСКРЫТИЯ БЕЗ ПАРОЛЯ'
-                    : 'НАЖМИТЕ ДЛЯ ВВОДА КОДОВОГО СЛОВА'
-                }
-              />
+              isGoingDark ? (
+                <StainedGlassVeil
+                  mode="scan"
+                  isCovered={revealPhase === 'locked'}
+                  burstTrigger={burstTrigger}
+                  isGoingDark={isGoingDark}
+                  stampText={isConcealed ? 'СОКРЫТО' : 'СОВЕРШЕННО СЕКРЕТНО'}
+                  subtitleText={
+                    isConcealed ? '[ДОПУСК СОХРАНЁН]' : '[ПОКРОВ ЛОМБРЕ АКТИВЕН]'
+                  }
+                  hintText={
+                    isConcealed
+                      ? 'НАЖМИТЕ ДЛЯ РАСКРЫТИЯ БЕЗ ПАРОЛЯ'
+                      : 'НАЖМИТЕ ДЛЯ ВВОДА КОДОВОГО СЛОВА'
+                  }
+                />
+              ) : (
+                <ReliquaryDoorsVeil
+                  isCovered={revealPhase === 'locked'}
+                  openTrigger={burstTrigger}
+                  isGoingDark={isGoingDark}
+                  stampText={isConcealed ? 'СОКРЫТО' : 'СОВЕРШЕННО СЕКРЕТНО'}
+                  subtitleText={
+                    isConcealed ? '[ДОПУСК СОХРАНЁН]' : '[ЗАТВОР ЗАКРЫТ]'
+                  }
+                  hintText={
+                    isConcealed
+                      ? 'НАЖМИТЕ ДЛЯ РАСКРЫТИЯ БЕЗ ПАРОЛЯ'
+                      : 'НАЖМИТЕ ДЛЯ ВВОДА КОДОВОГО СЛОВА'
+                  }
+                />
+              )
             )}
           </div>
         ) : isSealed ? (

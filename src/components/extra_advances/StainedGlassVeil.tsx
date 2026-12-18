@@ -34,6 +34,8 @@ interface StainedGlassVeilProps {
   burstTrigger: number;
   /** Theme flag (true = Going Dark indigo/cyan, false = Classic crimson/gold). */
   isGoingDark: boolean;
+  /** Unlock animation preset: radial shatter or horizontal top-to-bottom scan beam. */
+  mode?: 'shatter' | 'scan';
   /** Text rendered inside the central seal stamp when covered. */
   stampText?: string;
   /** Subtitle under the seal stamp when covered. */
@@ -158,6 +160,7 @@ export const StainedGlassVeil: React.FC<StainedGlassVeilProps> = ({
   isCovered,
   burstTrigger,
   isGoingDark,
+  mode = 'scan',
   stampText = 'СОВЕРШЕННО СЕКРЕТНО',
   subtitleText = '[ГРАФИЧЕСКИЕ ДАННЫЕ ЗАСЕКРЕЧЕНЫ]',
   hintText = 'НАЖМИТЕ ДЛЯ ВВОДА КОДОВОГО СЛОВА',
@@ -243,6 +246,36 @@ export const StainedGlassVeil: React.FC<StainedGlassVeilProps> = ({
     const ctx = canvas.getContext('2d');
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    if (mode === 'scan') {
+      // Spawn cyan spark trail cascading down with the horizontal scan beam
+      const spawnStart = performance.now();
+      const scanDuration = 1050;
+      const emitTimers: number[] = [];
+      for (let row = 0; row < 12; row++) {
+        const delay = Math.round((row / 12) * scanDuration);
+        const id = window.setTimeout(() => {
+          const y = ((performance.now() - spawnStart) / scanDuration) * rect.height;
+          for (let i = 0; i < 6; i++) {
+            particlesRef.current.push({
+              x: rect.width * (0.08 + Math.random() * 0.84),
+              y: Math.min(rect.height, Math.max(0, y)),
+              vx: (Math.random() - 0.5) * 2.2,
+              vy: (Math.random() - 0.2) * 1.8,
+              size: Math.random() * 3.4 + 1.4,
+              life: 1,
+              decay: 0.02 + Math.random() * 0.024,
+              star: Math.random() > 0.35,
+            });
+          }
+          startParticleLoop();
+        }, delay);
+        emitTimers.push(id);
+      }
+      return () => {
+        emitTimers.forEach(id => window.clearTimeout(id));
+      };
+    }
+
     const cx = rect.width / 2;
     const cy = rect.height * 0.42;
     for (let i = 0; i < 34; i++) {
@@ -260,7 +293,7 @@ export const StainedGlassVeil: React.FC<StainedGlassVeilProps> = ({
       });
     }
     startParticleLoop();
-  }, [burstTrigger, isGoingDark]);
+  }, [burstTrigger, isGoingDark, mode]);
 
   useEffect(() => {
     return () => {
@@ -317,8 +350,12 @@ export const StainedGlassVeil: React.FC<StainedGlassVeilProps> = ({
         aria-hidden="true"
       >
         {shards.map((s, idx) => {
-          const dx = Math.cos(s.angle) * 85 + s.rx * 0.4;
-          const dy = Math.sin(s.angle) * 75 + 52;
+          const isScanMode = mode === 'scan';
+          const dx = isScanMode ? s.rx * 0.25 : Math.cos(s.angle) * 85 + s.rx * 0.4;
+          const dy = isScanMode ? 28 : Math.sin(s.angle) * 75 + 52;
+          const unlockDelayMs = isScanMode
+            ? Math.round((s.cy / H) * 980)
+            : s.delayMs;
           const reassembleDelay = Math.round((1 - Math.min(1, s.dist / 300)) * 180);
 
           return (
@@ -339,10 +376,14 @@ export const StainedGlassVeil: React.FC<StainedGlassVeilProps> = ({
                 opacity: isCovered ? 1 : 0,
                 transform: isCovered
                   ? 'translate3d(0, 0, 0) rotate(0deg) scale(1)'
-                  : `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${s.rz.toFixed(1)}deg) scale(0.32)`,
+                  : isScanMode
+                    ? `translate3d(${dx.toFixed(1)}px, ${dy}px, 0) scale(0.75)`
+                    : `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${s.rz.toFixed(1)}deg) scale(0.32)`,
                 transition: isCovered
                   ? `transform 620ms cubic-bezier(0.22, 1, 0.36, 1) ${reassembleDelay}ms, opacity 460ms ease-out ${reassembleDelay}ms, filter 180ms ease`
-                  : `transform 820ms cubic-bezier(0.22, 1, 0.36, 1) ${s.delayMs}ms, opacity 680ms ease-out ${s.delayMs}ms, filter 180ms ease`,
+                  : isScanMode
+                    ? `transform 580ms ease-out ${unlockDelayMs}ms, opacity 520ms ease-out ${unlockDelayMs}ms, filter 180ms ease`
+                    : `transform 820ms cubic-bezier(0.22, 1, 0.36, 1) ${unlockDelayMs}ms, opacity 680ms ease-out ${unlockDelayMs}ms, filter 180ms ease`,
               }}
             />
           );
@@ -363,7 +404,7 @@ export const StainedGlassVeil: React.FC<StainedGlassVeilProps> = ({
       />
 
       {/* Shockwave flash ring on shatter */}
-      {burstTrigger > 0 && (
+      {burstTrigger > 0 && mode === 'shatter' && (
         <div
           key={burstTrigger}
           aria-hidden="true"
@@ -371,6 +412,11 @@ export const StainedGlassVeil: React.FC<StainedGlassVeilProps> = ({
             isGoingDark ? 'border-[#7bc4f9]' : 'border-[#ff5c67]'
           }`}
         />
+      )}
+
+      {/* Horizontal Scan Beam (Going Dark 'scan' mode) */}
+      {burstTrigger > 0 && mode === 'scan' && !isCovered && (
+        <div key={`scan-${burstTrigger}`} aria-hidden="true" className="spire-scan-beam" />
       )}
 
       {/* Central Seal Stamp */}

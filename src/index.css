@@ -814,3 +814,31 @@
   animation: spireSealBreak 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Horizontal Scan-Beam Sweep for Going Dark Stained-Glass Veil (code_artifact.html preset: 'scan') */
+@keyframes spireScanBeamSweep {
+  0% {
+    top: 0%;
+    opacity: 1;
+  }
+  88% {
+    top: 100%;
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.spire-scan-beam {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  height: 5px;
+  z-index: 22;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, #7bc4f9 15%, #ffffff 50%, #7bc4f9 85%, transparent 100%);
+  box-shadow: 0 0 18px #7bc4f9, 0 0 38px #38bdf8, 0 -20px 32px -6px #38bdf8;
+  animation: spireScanBeamSweep 1150ms linear forwards;
+}
+
