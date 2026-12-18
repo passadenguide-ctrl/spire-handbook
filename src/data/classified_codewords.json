@@ -1,5 +1,9 @@
 {
   "extraAdvances": {
+    "chosen-of-the-hungry-deep": {
+      "enabled": true,
+      "codeword": "Гниль"
+    },
     "hellionite": {
       "enabled": true,
       "codeword": "Пуля"
