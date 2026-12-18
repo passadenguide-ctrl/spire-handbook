@@ -48,3 +48,14 @@ export function unlockExtraAdvanceInStorage(advanceId: string, prev?: ReadonlySe
   saveUnlockedExtraAdvances(next);
   return next;
 }
+
+export function clearUnlockedExtraAdvances(): Set<string> {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(UNLOCKED_EXTRA_ADVANCES_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  return new Set();
+}
