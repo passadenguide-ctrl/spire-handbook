@@ -1,8 +1,20 @@
 {
   "extraAdvances": {
+    "hellionite": {
+      "enabled": true,
+      "codeword": "Пуля"
+    },
+    "greymanor-investigator": {
+      "enabled": true,
+      "codeword": "Ищейка"
+    },
     "faithful-of-king-teeth": {
       "enabled": true,
       "codeword": "Голод"
+    },
+    "vigilite": {
+      "enabled": true,
+      "codeword": "Месть"
     }
   }
 }

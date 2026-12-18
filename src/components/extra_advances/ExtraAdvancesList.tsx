@@ -8,6 +8,7 @@ import { useRouter } from '../../router/RouterContext';
 import { useTheme } from '../../theme/ThemeContext';
 import { SpireCard, SpireInput } from '@/components/ui';
 import {
+  hasSpoiler,
   isAdvanceLocked,
   loadUnlockedExtraAdvances,
   unlockExtraAdvanceInStorage,
@@ -70,25 +71,27 @@ export const ExtraAdvancesList: React.FC = () => {
     setFocusAdvanceId(null);
   }, []);
 
-  const filteredAdvances = advances.filter(a => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return true;
+  const filteredAdvances = advances
+    .filter(a => {
+      const query = searchQuery.trim().toLowerCase();
+      if (!query) return true;
 
-    if (isAdvanceLocked(a, unlockedIds)) {
-      // Never leak hidden requirement/description/quote/nameEn or overridden nameRu via search
-      const visibleTitle = (a.previewName || a.nameRu).toLowerCase();
-      return visibleTitle.includes(query);
-    }
+      if (isAdvanceLocked(a, unlockedIds)) {
+        // Never leak hidden requirement/description/quote/nameEn or overridden nameRu via search
+        const visibleTitle = (a.previewName || a.nameRu).toLowerCase();
+        return visibleTitle.includes(query);
+      }
 
-    return (
-      a.nameRu.toLowerCase().includes(query) ||
-      (a.previewName && a.previewName.toLowerCase().includes(query)) ||
-      (a.nameEn && a.nameEn.toLowerCase().includes(query)) ||
-      a.requirement.toLowerCase().includes(query) ||
-      (a.description && a.description.toLowerCase().includes(query)) ||
-      (a.quote && a.quote.toLowerCase().includes(query))
-    );
-  });
+      return (
+        a.nameRu.toLowerCase().includes(query) ||
+        (a.previewName && a.previewName.toLowerCase().includes(query)) ||
+        (a.nameEn && a.nameEn.toLowerCase().includes(query)) ||
+        a.requirement.toLowerCase().includes(query) ||
+        (a.description && a.description.toLowerCase().includes(query)) ||
+        (a.quote && a.quote.toLowerCase().includes(query))
+      );
+    })
+    .sort((a, b) => Number(hasSpoiler(a)) - Number(hasSpoiler(b)));
 
   return (
     <div className="flex flex-col gap-6 md:gap-10">
