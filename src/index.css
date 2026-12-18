@@ -405,20 +405,20 @@
   .spire-ink-hatch {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(9, 9, 11, 0.45),
-      rgba(9, 9, 11, 0.45) 2px,
-      transparent 2px,
-      transparent 6px
+      rgba(230, 223, 211, 0.045),
+      rgba(230, 223, 211, 0.045) 4px,
+      transparent 4px,
+      transparent 10px
     );
   }
 
   :root[data-theme="going-dark"] .spire-ink-hatch {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(0, 0, 0, 0.45),
-      rgba(0, 0, 0, 0.45) 2px,
-      transparent 2px,
-      transparent 6px
+      rgba(56, 189, 248, 0.06),
+      rgba(56, 189, 248, 0.06) 4px,
+      transparent 4px,
+      transparent 10px
     );
   }
 
@@ -564,3 +564,281 @@
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   Extra Advances Spoiler & Declassification Effects (Dual Theme)
+   ========================================================================== */
+@keyframes spireShakeError {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-7px); }
+  30% { transform: translateX(6px); }
+  45% { transform: translateX(-5px); }
+  60% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+.spire-shake-error {
+  animation: spireShakeError 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.spire-status-err {
+  text-shadow: 2px 0 rgba(200, 40, 41, 0.6), -2px 0 rgba(201, 154, 59, 0.45);
+}
+
+:root[data-theme="going-dark"] .spire-status-err {
+  text-shadow: 2px 0 rgba(255, 0, 85, 0.55), -2px 0 rgba(56, 189, 248, 0.5);
+}
+
+@keyframes spireStampSlam {
+  0% { transform: rotate(-12deg) scale(2.05); opacity: 0; }
+  55% { transform: rotate(-2deg) scale(0.92); opacity: 1; }
+  75% { transform: rotate(-5deg) scale(1.04); }
+  100% { transform: rotate(-4deg) scale(1); }
+}
+
+.spire-stamp-slam {
+  animation: spireStampSlam 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Isolated RGB burst overlay inside card surface (keeps SpireCard outer shadow/stacking intact) */
+@keyframes spireRgbBurstOverlay {
+  0% {
+    opacity: 1;
+    box-shadow: inset 4px 0 0 rgba(200, 40, 41, 0.85), inset -4px 0 0 rgba(201, 154, 59, 0.8);
+    background-color: rgba(200, 40, 41, 0.12);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: inset -3px 0 0 rgba(200, 40, 41, 0.65), inset 3px 0 0 rgba(201, 154, 59, 0.65);
+    background-color: rgba(201, 154, 59, 0.08);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+@keyframes spireRgbBurstOverlayDark {
+  0% {
+    opacity: 1;
+    box-shadow: inset 4px 0 0 rgba(255, 42, 42, 0.85), inset -4px 0 0 rgba(56, 189, 248, 0.85);
+    background-color: rgba(56, 189, 248, 0.12);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: inset -3px 0 0 rgba(255, 42, 42, 0.65), inset 3px 0 0 rgba(56, 189, 248, 0.65);
+    background-color: rgba(185, 28, 28, 0.1);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+.spire-rgb-burst-overlay {
+  animation: spireRgbBurstOverlay 0.24s ease-out forwards;
+}
+
+:root[data-theme="going-dark"] .spire-rgb-burst-overlay {
+  animation: spireRgbBurstOverlayDark 0.24s ease-out forwards;
+}
+
+/* Redacted scrub bar & kinetic decryption front */
+.spire-redact-bar {
+  position: absolute;
+  inset: -1px 0;
+  z-index: 3;
+  background-color: #09090B;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    rgba(230, 223, 211, 0.06) 5px,
+    rgba(230, 223, 211, 0.06) 10px
+  );
+  border: 1px solid rgba(200, 40, 41, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transform-origin: right center;
+  transform: scaleX(1);
+  transition: transform 0.28s cubic-bezier(0.85, 0, 0.15, 1);
+}
+
+:root[data-theme="going-dark"] .spire-redact-bar {
+  background-color: #03050b;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    rgba(56, 189, 248, 0.08) 5px,
+    rgba(56, 189, 248, 0.08) 10px
+  );
+  border-color: rgba(185, 28, 28, 0.7);
+}
+
+.spire-redact-trail {
+  position: absolute;
+  inset: -1px 0;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent 0%, #C82829 100%);
+  opacity: 0;
+  transform-origin: right center;
+  transform: scaleX(1);
+  pointer-events: none;
+}
+
+:root[data-theme="going-dark"] .spire-redact-trail {
+  background: linear-gradient(90deg, transparent 0%, #38bdf8 100%);
+}
+
+@keyframes spireTrailFlash {
+  0% { opacity: 0.9; transform: scaleX(1); }
+  60% { opacity: 0.65; transform: scaleX(0.18); }
+  100% { opacity: 0; transform: scaleX(0); }
+}
+
+.spire-redact-wrap.is-scrubbed .spire-redact-bar {
+  transform: scaleX(0);
+}
+
+.spire-redact-wrap.is-scrubbed .spire-redact-trail {
+  animation: spireTrailFlash 0.36s cubic-bezier(0.85, 0, 0.15, 1) forwards;
+}
+
+.spire-glyph-front {
+  color: #C82829;
+  text-shadow: -2px 0 rgba(200, 40, 41, 0.75), 2px 0 rgba(201, 154, 59, 0.75);
+}
+
+:root[data-theme="going-dark"] .spire-glyph-front {
+  color: #38bdf8;
+  text-shadow: -2px 0 rgba(255, 0, 85, 0.8), 2px 0 rgba(56, 189, 248, 0.85);
+}
+
+.spire-laser-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 20;
+  background: #E6DFD3;
+  border-top: 1px solid #C82829;
+  border-bottom: 2px solid #C99A3B;
+  pointer-events: none;
+}
+
+:root[data-theme="going-dark"] .spire-laser-line {
+  height: 3px;
+  background: #e0f2fe;
+  border-top: 1px solid #38bdf8;
+  border-bottom: none;
+  box-shadow: 0 0 12px 2px rgba(56, 189, 248, 0.75);
+}
+
+/* Stained-glass veil shockwave & title glint (code_artifact.html adaptation) */
+@keyframes spireVeilShockwave {
+  0% {
+    opacity: 0.92;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+.spire-veil-shockwave {
+  box-shadow: inset 0 0 32px rgba(200, 40, 41, 0.65), 0 0 32px rgba(200, 40, 41, 0.6);
+  animation: spireVeilShockwave 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+:root[data-theme="going-dark"] .spire-veil-shockwave {
+  box-shadow: inset 0 0 36px rgba(123, 196, 249, 0.8), 0 0 36px rgba(123, 196, 249, 0.72);
+}
+
+@keyframes spireTitleSweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(110%); }
+}
+
+.spire-title-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(-110%);
+  background: linear-gradient(105deg, transparent 30%, rgba(201, 154, 59, 0.28) 50%, transparent 70%);
+  animation: spireTitleSweep 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+:root[data-theme="going-dark"] .spire-title-sweep {
+  background: linear-gradient(105deg, transparent 30%, rgba(226, 239, 255, 0.3) 50%, transparent 70%);
+}
+
+/* Iron Reliquary Double-Door Seam Flash & Seal Fracture */
+@keyframes spireSeamFlash {
+  0% { opacity: 0; transform: scaleY(0.15); }
+  30% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(1); }
+}
+
+.spire-seam-flash {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  z-index: 20;
+  pointer-events: none;
+  background: #E6DFD3;
+  box-shadow: 0 0 14px #C99A3B, 0 0 28px #C82829;
+  animation: spireSeamFlash 560ms ease-out forwards;
+}
+
+:root[data-theme="going-dark"] .spire-seam-flash {
+  background: #f2f7ff;
+  box-shadow: 0 0 16px #38bdf8, 0 0 32px #1d4ed8;
+}
+
+@keyframes spireSealBreak {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  25% { opacity: 1; transform: scale(1.12) rotate(-6deg); }
+  100% { opacity: 0; transform: scale(0.45) rotate(18deg); }
+}
+
+.spire-seal-break {
+  animation: spireSealBreak 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Horizontal Scan-Beam Sweep for Going Dark Stained-Glass Veil (code_artifact.html preset: 'scan') */
+@keyframes spireScanBeamSweep {
+  0% {
+    top: 0%;
+    opacity: 1;
+  }
+  88% {
+    top: 100%;
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.spire-scan-beam {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  height: 5px;
+  z-index: 22;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, #7bc4f9 15%, #ffffff 50%, #7bc4f9 85%, transparent 100%);
+  box-shadow: 0 0 18px #7bc4f9, 0 0 38px #38bdf8, 0 -20px 32px -6px #38bdf8;
+  animation: spireScanBeamSweep 1150ms linear forwards;
+}
+
