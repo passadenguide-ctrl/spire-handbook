@@ -135,12 +135,13 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
   useEffect(() => {
     if (!shouldFocusInput || revealPhase !== 'locked') return;
     cardWrapperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const t = registerTimer(() => {
+    const t = window.setTimeout(() => {
+      if (!mountedRef.current) return;
       inputRef.current?.focus();
       onFocusHandled?.();
     }, 120);
     return () => window.clearTimeout(t);
-  }, [shouldFocusInput, revealPhase, onFocusHandled, registerTimer]);
+  }, [shouldFocusInput, revealPhase, onFocusHandled]);
 
   const triggerKeyPulse = () => {
     setKeyPulse(true);
@@ -242,7 +243,7 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
       registerTimer(() => setScrubStep(stepIdx), 90 + idx * staggerMs);
     });
 
-    // Phase 4: Vertical laser scan after image preload settles
+    // Phase 4: Vertical laser scan after image preload settles (or wait for text decryption when imageless)
     const scanDelay = 480;
     registerTimer(() => {
       imgPromise.then(() => {
@@ -250,10 +251,12 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
         if (advance.image) {
           runLaserScan();
         } else {
-          gothicAudio.playAccessGranted();
-          setStatusType('ok');
-          setStatusText('РАССЕКРЕЧЕНО');
-          registerTimer(() => setRevealPhase('unlocked'), 180);
+          registerTimer(() => {
+            gothicAudio.playAccessGranted();
+            setStatusType('ok');
+            setStatusText('РАССЕКРЕЧЕНО');
+            registerTimer(() => setRevealPhase('unlocked'), 180);
+          }, 820);
         }
       });
     }, scanDelay);
@@ -394,8 +397,8 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
           )}
         </div>
 
-        {/* Artwork Frame (0px, 2/3 aspect ratio crop) */}
-        {advance.image && (
+        {/* Artwork Frame (0px, 2/3 aspect ratio crop) or Classified Stamp Banner if imageless */}
+        {advance.image ? (
           <div
             className={`relative aspect-[2/3] w-full overflow-hidden border-b-2 ${
               isGoingDark ? 'bg-[#040812] border-black' : 'bg-ink-void border-stone-slate'
@@ -492,7 +495,30 @@ export const ExtraAdvanceCard: React.FC<ExtraAdvanceCardProps> = ({
               </>
             )}
           </div>
-        )}
+        ) : isSealed ? (
+          <div
+            className={`px-4 py-4 border-b-2 flex flex-col items-center justify-center gap-2 text-center select-none spire-ink-hatch ${
+              isGoingDark ? 'bg-[#03060f] border-black' : 'bg-[#09090B] border-stone-slate'
+            }`}
+          >
+            <div
+              key={stampDeclassified ? 'declassified' : 'classified'}
+              className={`px-3 py-1 border-2 font-condensed text-base font-bold uppercase tracking-[0.14em] whitespace-nowrap -rotate-4 ${
+                stampDeclassified ? 'spire-stamp-slam' : ''
+              } ${
+                stampDeclassified
+                  ? isGoingDark
+                    ? 'border-[#38bdf8] text-[#7dd3fc] bg-[#03050b] shadow-[3px_3px_0px_#000000]'
+                    : 'border-spire-gold text-spire-gold bg-ink-void ink-shadow'
+                  : isGoingDark
+                    ? 'border-[#b91c1c] text-[#fda4af] bg-[#03050b] shadow-[3px_3px_0px_#000000]'
+                    : 'border-hellboy-crimson text-hellboy-crimson bg-ink-void ink-shadow'
+              }`}
+            >
+              {stampDeclassified ? 'РАССЕКРЕЧЕНО' : 'СОВЕРШЕННО СЕКРЕТНО'}
+            </div>
+          </div>
+        ) : null}
 
         {/* Black Title Band (Always visible even when locked) */}
         <div

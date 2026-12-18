@@ -75,9 +75,9 @@ export const ExtraAdvancesList: React.FC = () => {
     if (!query) return true;
 
     if (isAdvanceLocked(a, unlockedIds)) {
-      // Never leak hidden requirement/description/quote/nameEn via search
-      const visibleTitles = [a.previewName, a.nameRu].filter(Boolean) as string[];
-      return visibleTitles.some(title => title.toLowerCase().includes(query));
+      // Never leak hidden requirement/description/quote/nameEn or overridden nameRu via search
+      const visibleTitle = (a.previewName || a.nameRu).toLowerCase();
+      return visibleTitle.includes(query);
     }
 
     return (

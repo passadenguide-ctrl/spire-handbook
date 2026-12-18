@@ -405,20 +405,20 @@
   .spire-ink-hatch {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(9, 9, 11, 0.45),
-      rgba(9, 9, 11, 0.45) 2px,
-      transparent 2px,
-      transparent 6px
+      rgba(230, 223, 211, 0.045),
+      rgba(230, 223, 211, 0.045) 4px,
+      transparent 4px,
+      transparent 10px
     );
   }
 
   :root[data-theme="going-dark"] .spire-ink-hatch {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(0, 0, 0, 0.45),
-      rgba(0, 0, 0, 0.45) 2px,
-      transparent 2px,
-      transparent 6px
+      rgba(56, 189, 248, 0.06),
+      rgba(56, 189, 248, 0.06) 4px,
+      transparent 4px,
+      transparent 10px
     );
   }
 
@@ -723,15 +723,18 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 4px;
   z-index: 20;
-  background: #C82829;
-  border-top: 1px solid #C99A3B;
+  background: #E6DFD3;
+  border-top: 1px solid #C82829;
+  border-bottom: 2px solid #C99A3B;
   pointer-events: none;
 }
 
 :root[data-theme="going-dark"] .spire-laser-line {
-  background: #38bdf8;
-  border-top: 1px solid #e0f2fe;
+  height: 3px;
+  background: #e0f2fe;
+  border-top: 1px solid #38bdf8;
+  border-bottom: none;
   box-shadow: 0 0 12px 2px rgba(56, 189, 248, 0.75);
 }

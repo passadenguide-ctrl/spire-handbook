@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { AppRoute, parseRoute, buildRoutePath, DEFAULT_ROUTE } from './router';
 
 interface RouterContextType {
@@ -17,12 +17,18 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (typeof window === 'undefined') return { ...DEFAULT_ROUTE };
     return parseRoute(window.location.hash);
   });
+  const routeRef = useRef<AppRoute>(route);
+  routeRef.current = route;
 
   // Listen for browser navigation (Back / Forward buttons, manual URL changes)
   useEffect(() => {
     const handleHashChange = () => {
       const parsed = parseRoute(window.location.hash);
-      setRoute(prev => (buildRoutePath(prev) === buildRoutePath(parsed) ? prev : parsed));
+      setRoute(prev => {
+        const next = buildRoutePath(prev) === buildRoutePath(parsed) ? prev : parsed;
+        routeRef.current = next;
+        return next;
+      });
     };
 
     window.addEventListener('hashchange', handleHashChange);
@@ -30,7 +36,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // Initial normalization: if page opened without hash, populate hash so address bar reflects route
     if (!window.location.hash) {
-      const initialPath = buildRoutePath(route);
+      const initialPath = buildRoutePath(routeRef.current);
       window.history.replaceState(null, '', initialPath);
     }
 
@@ -41,26 +47,29 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const navigate = useCallback((newRoute: Partial<AppRoute>, options?: { replace?: boolean }) => {
-    setRoute(prev => {
-      const merged: AppRoute = {
-        ...prev,
-        ...newRoute,
-      };
+    const prev = routeRef.current;
+    const merged: AppRoute = {
+      ...prev,
+      ...newRoute,
+    };
 
-      // When switching main tabs, clear sub-route params unless explicitly provided
-      if (newRoute.tab && newRoute.tab !== prev.tab) {
-        if (!newRoute.classId) delete merged.classId;
-        if (!newRoute.advanceId) delete merged.advanceId;
-        if (!newRoute.districtId) delete merged.districtId;
-        if (!newRoute.rulesResistance) delete merged.rulesResistance;
-        if (!newRoute.equipmentCategory) delete merged.equipmentCategory;
-        if (typeof window !== 'undefined') {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }
+    // When switching main tabs, clear sub-route params unless explicitly provided
+    if (newRoute.tab && newRoute.tab !== prev.tab) {
+      if (!newRoute.classId) delete merged.classId;
+      if (!newRoute.advanceId) delete merged.advanceId;
+      if (!newRoute.districtId) delete merged.districtId;
+      if (!newRoute.rulesResistance) delete merged.rulesResistance;
+      if (!newRoute.equipmentCategory) delete merged.equipmentCategory;
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
+    }
 
+    routeRef.current = merged;
+    setRoute(merged);
+
+    if (typeof window !== 'undefined') {
       const targetPath = buildRoutePath(merged);
-
       if (options?.replace) {
         window.history.replaceState(null, '', targetPath);
       } else {
@@ -69,9 +78,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           window.location.hash = cleanHash;
         }
       }
-
-      return merged;
-    });
+    }
   }, []);
 
   const openClassModal = useCallback((classId: string) => {
